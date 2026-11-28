@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CourseFlow L&D — Post-Training Admin Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          boxShadow: {
+            'card': '0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.04)',
+            'phone': '0 20px 35px -10px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.08)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      60% { transform: scale(1.02); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop-in {
+      animation: popIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .animate-complete-glow {
+      animation: pulseRing 1.4s ease-out 1;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container (Replaces alert) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand & Title -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 13l2 2 4-4" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">CourseFlow L&D</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
+              Workshop Slice • MVP 1, 2, 5
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 truncate hidden sm:block">Post-Training Admin & SharePoint Completeness Hub</p>
+        </div>
+      </div>
+
+      <!-- Center / Right Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Mobile / Tablet View Toggle -->
+        <div class="flex lg:hidden bg-slate-100 p-1 rounded-lg border border-slate-200">
+          <button id="mobile-tab-ld" onclick="setMobileView('ld')" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-xs transition">
+            L&D Folder
+          </button>
+          <button id="mobile-tab-qr" onclick="setMobileView('qr')" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition flex items-center gap-1">
+            <span>QR Check-In</span>
+            <span id="mobile-pending-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          </button>
+        </div>
+
+        <!-- Desktop Split View Toggle -->
+        <button id="toggle-simulator-btn" onclick="toggleDesktopSimulator()" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition">
+          <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+          <span id="toggle-simulator-label">Hide QR Simulator</span>
+        </button>
+
+        <!-- Simulated SharePoint Sync Status -->
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-50 border border-slate-200 text-xs">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="sync-text" class="font-medium text-slate-700 hidden sm:inline">SharePoint Synced</span>
+          <span class="font-medium text-slate-700 sm:hidden">Synced</span>
+        </div>
+
+        <!-- Reset Demo Button -->
+        <button onclick="resetDemoData()" title="Reset synthetic demo data" class="p-2 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 border border-transparent hover:border-slate-200 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Course Switcher Sub-bar -->
+  <div class="bg-white border-b border-slate-200">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+        </svg>
+        <span>Active Course Folder:</span>
+      </div>
+      <!-- Course Tabs -->
+      <div id="course-tabs" class="flex flex-wrap items-center gap-2">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace Container -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="flex flex-col lg:flex-row gap-6 items-start">
+
+      <!-- LEFT COLUMN: Function 1 & 5 — L&D Course Folder & Completeness Dashboard -->
+      <section id="ld-dashboard-panel" class="w-full lg:flex-1 min-w-0 space-y-6">
+
+        <!-- Course Header & SharePoint Path Card -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-card p-5">
+          <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
+            <div class="space-y-1.5 min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="course-code-badge" class="px-2 py-0.5 rounded text-xs font-mono font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                  FY26-SEC-102
+                </span>
+                <span id="course-date-text" class="text-xs text-slate-500">
+                  Nov 28, 2026 • Facilitator: Sarah Jenkins
+                </span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-sky-50 text-sky-700 border border-sky-200">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  MS Forms List Imported
+                </span>
+              </div>
+              <h2 id="course-title" class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                FY26 Cybersecurity Essentials — Cohort B
+              </h2>
+            </div>
+
+            <!-- Overall Completeness Status Pill -->
+            <div id="overall-status-banner" class="shrink-0 flex items-center gap-3 px-4 py-2.5 rounded-xl border transition-all duration-300">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- SharePoint Path Bar -->
+          <div class="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2 min-w-0 bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2 flex-1">
+              <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" />
+              </svg>
+              <code id="sharepoint-path" class="text-xs font-mono text-slate-700 truncate select-all">
+                SharePoint > L&D Training Records > 2026 > FY26-SEC-102_Cybersecurity_CohortB
+              </code>
+            </div>
+            <button onclick="copyTextFromId('sharepoint-path', 'SharePoint folder path copied!')" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 active:scale-[0.99] transition shrink-0">
+              <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span>Copy SharePoint Path</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3-Pillar Folder Completeness Checklist (Function 5) -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-2">
+              <span>Folder Completeness Checklist (3 Required Records)</span>
+              <span id="pillars-fraction" class="px-2 py-0.5 rounded-full bg-slate-200/70 text-slate-700 font-mono text-[11px] tabular-nums">2 / 3</span>
+            </h3>
+            <span class="text-xs text-slate-400 hidden sm:inline">Auto-verifies files inside SharePoint folder</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Pillar 1: Attendance Record -->
+            <div id="card-attendance" class="bg-white rounded-xl border border-slate-200 shadow-card p-4 flex flex-col justify-between transition-all duration-300">
+              <div>
+                <div class="flex items-start justify-between gap-2 mb-3">
+                  <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                    </svg>
+                  </div>
+                  <span id="badge-attendance" class="px-2.5 py-0.5 rounded-full text-xs font-semibold">
+                    In Progress
+                  </span>
+                </div>
+                <h4 class="text-sm font-bold text-slate-900">1. Attendance Log</h4>
+                <p class="text-xs font-mono text-slate-500 mt-0.5">Attendance_Log.csv</p>
+                
+                <!-- Progress Bar -->
+                <div class="mt-4">
+                  <div class="flex items-baseline justify-between text-xs mb-1.5">
+                    <span class="text-slate-500 font-medium">Checked In</span>
+                    <span id="attendance-count-label" class="font-bold text-slate-900 tabular-nums">7 / 8 Present</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="attendance-progress-bar" class="h-full bg-amber-500 rounded-full transition-all duration-500" style="width: 87.5%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                <span id="attendance-helper-text" class="text-[11px] text-slate-500">1 attendee remaining</span>
+                <button onclick="focusQrSimulator()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 inline-flex items-center gap-1">
+                  <span>QR Check-In</span>
+                  <span>→</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Pillar 2: Quiz Results Excel -->
+            <div id="card-quiz" class="bg-white rounded-xl border border-slate-200 shadow-card p-4 flex flex-col justify-between transition-all duration-300">
+              <div>
+                <div class="flex items-start justify-between gap-2 mb-3">
+                  <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                  </div>
+                  <span id="badge-quiz" class="px-2.5 py-0.5 rounded-full text-xs font-semibold">
+                    Complete
+                  </span>
+                </div>
+                <h4 class="text-sm font-bold text-slate-900">2. Quiz Results Excel</h4>
+                <p class="text-xs font-mono text-slate-500 mt-0.5">Quiz_Results.xlsx</p>
+
+                <div class="mt-4">
+                  <div class="flex items-baseline justify-between text-xs mb-1.5">
+                    <span class="text-slate-500 font-medium">Submissions</span>
+                    <span id="quiz-count-label" class="font-bold text-slate-900 tabular-nums">8 / 8 Scored</span>
+                  </div>
+                  <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="quiz-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 100%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                <button onclick="openExcelModal()" class="text-xs font-semibold text-slate-700 hover:text-indigo-600 inline-flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                  <span>Preview Excel</span>
+                </button>
+                <button id="btn-sync-quiz" onclick="simulateQuizSync()" class="hidden text-xs font-semibold text-indigo-600 hover:text-indigo-700 bg-indigo-50 px-2 py-1 rounded">
+                  + Sync Scores
+                </button>
+              </div>
+            </div>
+
+            <!-- Pillar 3: Course Photo Album -->
+            <div id="card-photos" class="bg-white rounded-xl border border-slate-200 shadow-card p-4 flex flex-col justify-between transition-all duration-300">
+              <div>
+                <div class="flex items-start justify-between gap-2 mb-3">
+                  <div class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                  <span id="badge-photos" class="px-2.5 py-0.5 rounded-full text-xs font-semibold">
+                    Complete
+                  </span>
+                </div>
+                <h4 class="text-sm font-bold text-slate-900">3. Course Photo Album</h4>
+                <p class="text-xs font-mono text-slate-500 mt-0.5">/Course_Photos (JPG)</p>
+
+                <!-- Thumbnail Strip or Empty State -->
+                <div id="photo-preview-container" class="mt-3">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                <button id="btn-copy-album" onclick="copyAlbumLink()" class="text-xs font-semibold text-slate-700 hover:text-indigo-600 inline-flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                  </svg>
+                  <span>Copy Album Link</span>
+                </button>
+                <button id="btn-upload-photos" onclick="simulatePhotoUpload()" class="hidden text-xs font-semibold text-indigo-600 hover:text-indigo-700 bg-indigo-50 px-2 py-1 rounded">
+                  + File Photos
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Enrollment & Attendance Roster Table (Function 1) -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-card overflow-hidden">
+          <div class="p-4 sm:px-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h3 class="text-base font-bold text-slate-900">Enrolled Roster & Live Attendance</h3>
+                <span id="roster-badge" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 tabular-nums">
+                  8 Enrolled
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Pre-populated from MS Forms enrollment export • Updates live on QR check-in</p>
+            </div>
+
+            <!-- Filter Pills -->
+            <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-lg self-start sm:self-auto">
+              <button onclick="setRosterFilter('all')" id="filter-all" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-xs transition">
+                All
+              </button>
+              <button onclick="setRosterFilter('pending')" id="filter-pending" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition">
+                Pending
+              </button>
+              <button onclick="setRosterFilter('present')" id="filter-present" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition">
+                Present
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-4">Employee ID</th>
+                  <th class="py-3 px-4">Attendee Name</th>
+                  <th class="py-3 px-4 hidden md:table-cell">Department</th>
+                  <th class="py-3 px-4 hidden sm:table-cell">MS Forms</th>
+                  <th class="py-3 px-4">Attendance</th>
+                  <th class="py-3 px-4 hidden sm:table-cell">Quiz Score</th>
+                  <th class="py-3 px-4 text-right">Quick Test</th>
+                </tr>
+              </thead>
+              <tbody id="roster-table-body" class="divide-y divide-slate-100 text-sm">
+                <!-- Rows populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Function 2 — Simulated QR / Employee-Number Check-In (Mobile Frame) -->
+      <aside id="qr-simulator-panel" class="w-full lg:w-[390px] xl:w-[410px] shrink-0 lg:sticky lg:top-24">
+        <div class="flex items-center justify-between mb-2.5 px-1">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-indigo-600 animate-pulse"></span>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Function 2 • Attendee QR View</span>
+          </div>
+          <span class="text-[11px] text-slate-400">Live Sync Enabled</span>
+        </div>
+
+        <!-- Realistic Mobile Device Frame -->
+        <div class="bg-slate-900 rounded-[2.25rem] p-3 shadow-phone border border-slate-800 max-w-[410px] mx-auto">
+          <!-- Phone Notch / Speaker Bar -->
+          <div class="flex items-center justify-between px-5 pt-1 pb-2.5 text-[11px] font-medium text-slate-400">
+            <span>9:41</span>
+            <div class="w-20 h-4 bg-black rounded-full"></div>
+            <div class="flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zm6-4a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zm6-3a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/></svg>
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M17.778 8.222c-4.296-4.296-11.26-4.296-15.556 0A1 1 0 01.808 6.808c5.076-5.077 13.308-5.077 18.384 0a1 1 0 01-1.414 1.414zM14.95 11.05a7 7 0 00-9.9 0 1 1 0 01-1.414-1.414 9 9 0 0112.728 0 1 1 0 01-1.414 1.414zM12.12 13.88a3 3 0 00-4.242 0 1 1 0 01-1.415-1.415 5 5 0 017.072 0 1 1 0 01-1.415 1.415zM9 16a1 1 0 011-1h.01a1 1 0 110 2H10a1 1 0 01-1-1z" clip-rule="evenodd"/></svg>
+            </div>
+          </div>
+
+          <!-- Mobile Screen Interior -->
+          <div class="bg-slate-50 rounded-[1.65rem] overflow-hidden min-h-[540px] flex flex-col justify-between">
+            <!-- Mobile App Top Banner -->
+            <div class="bg-indigo-600 text-white px-5 pt-5 pb-6">
+              <div class="flex items-center justify-between text-indigo-200 text-[11px] font-medium mb-1">
+                <span>ATTENDEE CHECK-IN PORTAL</span>
+                <span id="mobile-course-code" class="font-mono bg-indigo-700/80 px-2 py-0.5 rounded text-white">FY26-SEC-102</span>
+              </div>
+              <h3 id="mobile-course-title" class="text-base font-bold leading-snug text-white">
+                FY26 Cybersecurity Essentials — Cohort B
+              </h3>
+            </div>
+
+            <!-- Mobile Screen Body -->
+            <div class="p-5 -mt-3 bg-slate-50 rounded-t-2xl flex-1 flex flex-col justify-between space-y-4">
+              
+              <!-- State A: Check-in Form + QR Code -->
+              <div id="mobile-checkin-form-view" class="space-y-4">
+                <!-- QR Code Card -->
+                <div class="bg-white rounded-xl border border-slate-200/90 p-3.5 flex items-center gap-3.5 shadow-xs">
+                  <div id="qr-svg-container" class="w-20 h-20 rounded-lg bg-white border border-slate-200 p-1.5 shrink-0 flex items-center justify-center">
+                    <!-- Crisp SVG QR code generated via JS -->
+                  </div>
+                  <div class="min-w-0">
+                    <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full mb-1">
+                      Classroom QR Scanned
+                    </span>
+                    <p class="text-xs font-semibold text-slate-800 leading-tight">Verify your Employee ID to log attendance</p>
+                    <p class="text-[11px] text-slate-400 mt-1 truncate">Matches MS Forms enrollment list</p>
+                  </div>
+                </div>
+
+                <!-- Employee Number Input Form -->
+                <form onsubmit="handleMobileCheckIn(event)" class="space-y-3">
+                  <div>
+                    <label for="emp-id-input" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                      Employee Number
+                    </label>
+                    <div class="relative">
+                      <input
+                        id="emp-id-input"
+                        type="text"
+                        placeholder="e.g. EMP-1048"
+                        autocomplete="off"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-mono uppercase text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition"
+                      />
+                      <button type="button" onclick="clearMobileInput()" id="clear-input-btn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs">
+                        ✕
+                      </button>
+                    </div>
+                    <!-- Validation Message Box -->
+                    <div id="mobile-error-msg" class="hidden mt-2 p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-start gap-2">
+                      <svg class="w-4 h-4 text-rose-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      <span id="mobile-error-text">Employee ID not found in enrollment list.</span>
+                    </div>
+                  </div>
+
+                  <!-- Quick-Fill Pending IDs for Easy Workshop Testing -->
+                  <div id="quick-fill-section" class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-3">
+                    <div class="flex items-center justify-between mb-1.5">
+                      <span class="text-[11px] font-semibold text-indigo-900">Tap a pending attendee to auto-fill:</span>
+                      <span id="pending-pill-count" class="text-[10px] font-mono font-semibold text-indigo-600">1 left</span>
+                    </div>
+                    <div id="pending-pills-container" class="flex flex-wrap gap-1.5">
+                      <!-- Populated dynamically -->
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <span>Confirm Attendance</span>
+                  </button>
+                </form>
+              </div>
+
+              <!-- State B: Confirmation Screen (Shown right after check-in) -->
+              <div id="mobile-success-view" class="hidden flex-1 flex flex-col items-center justify-center text-center py-4 animate-pop-in">
+                <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-3 shadow-xs">
+                  <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 mb-2">
+                  Attendance Recorded
+                </span>
+                <h4 id="success-attendee-name" class="text-lg font-bold text-slate-900">
+                  You're checked in, Marcus!
+                </h4>
+                <p id="success-attendee-meta" class="text-xs text-slate-500 font-mono mt-1">
+                  EMP-1048 • Checked in at 4:27 PM
+                </p>
+
+                <div class="w-full mt-5 p-3.5 rounded-xl bg-white border border-slate-200 text-left space-y-2">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-500">SharePoint Log</span>
+                    <span class="font-semibold text-emerald-600">Updated Live ✓</span>
+                  </div>
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-500">Course Folder Status</span>
+                    <span id="success-folder-status" class="font-semibold text-slate-800">100% Complete</span>
+                  </div>
+                </div>
+
+                <button
+                  onclick="resetMobileCheckInView()"
+                  class="mt-5 w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition"
+                >
+                  Check In Another Attendee
+                </button>
+              </div>
+
+              <!-- Mobile Footer -->
+              <div class="pt-2 border-t border-slate-200/70 flex items-center justify-between text-[10px] text-slate-400">
+                <span>CourseFlow Attendee Pass</span>
+                <span>Zero-Login QR Flow</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- Modal: Preview Quiz Results Excel (Quiz_Results.xlsx) -->
+  <div id="excel-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-2xl w-full overflow-hidden animate-pop-in">
+      <div class="px-5 py-4 bg-emerald-950 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center font-mono font-bold text-xs">
+            XLSX
+          </div>
+          <div>
+            <h3 class="text-sm font-bold">Quiz_Results.xlsx — SharePoint Preview</h3>
+            <p id="excel-modal-subtitle" class="text-xs text-emerald-200 font-mono">FY26-SEC-102_Cybersecurity_CohortB</p>
+          </div>
+        </div>
+        <button onclick="closeExcelModal()" class="p-1.5 rounded-lg text-emerald-200 hover:text-white hover:bg-emerald-900 transition">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-5 max-h-[65vh] overflow-y-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs text-slate-500">
+          <span>Passing Threshold: <strong class="text-slate-800">80%</strong></span>
+          <span id="excel-modal-summary" class="font-semibold text-emerald-700">8 / 8 Completed</span>
+        </div>
+
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 border-b border-slate-200 font-mono text-slate-600">
+                <th class="py-2.5 px-3">Emp_ID</th>
+                <th class="py-2.5 px-3">Full_Name</th>
+                <th class="py-2.5 px-3">Score</th>
+                <th class="py-2.5 px-3">Result</th>
+                <th class="py-2.5 px-3">Submitted_At</th>
+              </tr>
+            </thead>
+            <tbody id="excel-modal-tbody" class="divide-y divide-slate-100 font-mono">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+        <span class="text-xs text-slate-500">Auto-generated from course quiz bank</span>
+        <button onclick="closeExcelModal()" class="px-4 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition">
+          Close Preview
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SYNTHETIC WORKSHOP DATASET (3 Courses representing different states)
+    // =========================================================================
+    const INITIAL_COURSES = [
+      {
+        id: 'sec-102',
+        code: 'FY26-SEC-102',
+        title: 'FY26 Cybersecurity Essentials — Cohort B',
+        date: 'Nov 28, 2026',
+        facilitator: 'Sarah Jenkins',
+        sharepointPath: 'SharePoint > L&D Training Records > 2026 > FY26-SEC-102_Cybersecurity_CohortB',
+        albumLink: 'https://contoso.sharepoint.com/sites/LnD/Shared%20Documents/2026/FY26-SEC-102/Course_Photos',
+        photosCount: 14,
+        photoThemes: [
+          { label: 'Keynote Kickoff', bg: 'from-indigo-500 to-blue-600' },
+          { label: 'Phishing Lab', bg: 'from-sky-500 to-cyan-600' },
+          { label: 'Group Discussion', bg: 'from-violet-500 to-purple-600' },
+          { label: 'Cohort Wrap-Up', bg: 'from-emerald-500 to-teal-600' }
+        ],
+        roster: [
+          { empId: 'EMP-1041', name: 'Elena Rostova', dept: 'Engineering', enrolled: true, present: true, checkInTime: '09:02 AM', quizScore: 95, quizTime: '11:42 AM' },
+          { empId: 'EMP-1042', name: 'David Chen', dept: 'Product Design', enrolled: true, present: true, checkInTime: '09:04 AM', quizScore: 90, quizTime: '11:45 AM' },
+          { empId: 'EMP-1043', name: 'Priya Nair', dept: 'Finance', enrolled: true, present: true, checkInTime: '09:05 AM', quizScore: 100, quizTime: '11:39 AM' },
+          { empId: 'EMP-1044', name: 'Jordan Alvarez', dept: 'Operations', enrolled: true, present: true, checkInTime: '09:08 AM', quizScore: 85, quizTime: '11:48 AM' },
+          { empId: 'EMP-1045', name: 'Hannah Kim', dept: 'Legal & Risk', enrolled: true, present: true, checkInTime: '09:11 AM', quizScore: 95, quizTime: '11:41 AM' },
+          { empId: 'EMP-1046', name: 'Samuel Okafor', dept: 'Engineering', enrolled: true, present: true, checkInTime: '09:12 AM', quizScore: 88, quizTime: '11:46 AM' },
+          { empId: 'EMP-1047', name: 'Claire Beaumont', dept: 'People & Culture', enrolled: true, present: true, checkInTime: '09:14 AM', quizScore: 92, quizTime: '11:44 AM' },
+          { empId: 'EMP-1048', name: 'Marcus Vance', dept: 'Customer Success', enrolled: true, present: false, checkInTime: null, quizScore: 85, quizTime: '11:50 AM' }
+        ]
+      },
+      {
+        id: 'ldr-205',
+        code: 'FY26-LDR-205',
+        title: 'Leadership & Feedback Workshop',
+        date: 'Nov 27, 2026',
+        facilitator: 'David Thorne',
+        sharepointPath: 'SharePoint > L&D Training Records > 2026 > FY26-LDR-205_Leadership_Feedback',
+        albumLink: 'https://contoso.sharepoint.com/sites/LnD/Shared%20Documents/2026/FY26-LDR-205/Course_Photos',
+        photosCount: 0,
+        photoThemes: [],
+        roster: [
+          { empId: 'EMP-2011', name: 'Rachel Lin', dept: 'Sales', enrolled: true, present: true, checkInTime: '01:58 PM', quizScore: 92, quizTime: '04:30 PM' },
+          { empId: 'EMP-2012', name: 'Tomás Rivera', dept: 'Engineering', enrolled: true, present: true, checkInTime: '02:01 PM', quizScore: 88, quizTime: '04:32 PM' },
+          { empId: 'EMP-2013', name: 'Aisha Patel', dept: 'Marketing', enrolled: true, present: true, checkInTime: '02:03 PM', quizScore: null, quizTime: null },
+          { empId: 'EMP-2014', name: 'Liam O’Connor', dept: 'Operations', enrolled: true, present: false, checkInTime: null, quizScore: null, quizTime: null },
+          { empId: 'EMP-2015', name: 'Mei-Ling Zhou', dept: 'Product', enrolled: true, present: false, checkInTime: null, quizScore: 96, quizTime: '04:28 PM' },
+          { empId: 'EMP-2016', name: 'Noah Brooks', dept: 'Support', enrolled: true, present: false, checkInTime: null, quizScore: null, quizTime: null }
+        ]
+      },
+      {
+        id: 'onb-011',
+        code: 'FY26-ONB-011',
+        title: 'New Hire Onboarding — Nov Batch',
+        date: 'Nov 24, 2026',
+        facilitator: 'Sarah Jenkins',
+        sharepointPath: 'SharePoint > L&D Training Records > 2026 > FY26-ONB-011_NewHire_NovBatch',
+        albumLink: 'https://contoso.sharepoint.com/sites/LnD/Shared%20Documents/2026/FY26-ONB-011/Course_Photos',
+        photosCount: 22,
+        photoThemes: [
+          { label: 'Welcome Breakfast', bg: 'from-amber-500 to-orange-500' },
+          { label: 'Office Tour', bg: 'from-emerald-500 to-green-600' },
+          { label: 'Values Session', bg: 'from-blue-500 to-indigo-600' },
+          { label: 'Team Lunch', bg: 'from-pink-500 to-rose-600' }
+        ],
+        roster: [
+          { empId: 'EMP-3001', name: 'Chloe Sterling', dept: 'Design', enrolled: true, present: true, checkInTime: '09:00 AM', quizScore: 100, quizTime: '12:10 PM' },
+          { empId: 'EMP-3002', name: 'Kenji Takahashi', dept: 'Engineering', enrolled: true, present: true, checkInTime: '09:01 AM', quizScore: 95, quizTime: '12:12 PM' },
+          { empId: 'EMP-3003', name: 'Sofia Rossi', dept: 'Marketing', enrolled: true, present: true, checkInTime: '09:04 AM', quizScore: 90, quizTime: '12:14 PM' },
+          { empId: 'EMP-3004', name: 'Ethan Wright', dept: 'Sales', enrolled: true, present: true, checkInTime: '09:07 AM', quizScore: 85, quizTime: '12:15 PM' },
+          { empId: 'EMP-3005', name: 'Amara Mensah', dept: 'Finance', enrolled: true, present: true, checkInTime: '09:09 AM', quizScore: 95, quizTime: '12:11 PM' }
+        ]
+      }
+    ];
+
+    // Deep clone helper for state management
+    let courses = JSON.parse(JSON.stringify(INITIAL_COURSES));
+    let activeCourseId = 'sec-102';
+    let rosterFilter = 'all';
+    let desktopSimulatorVisible = true;
+    let mobileActiveTab = 'ld'; // 'ld' | 'qr'
+
+    // =========================================================================
+    // 2. HELPER FUNCTIONS
+    // =========================================================================
+    function getActiveCourse() {
+      return courses.find(c => c.id === activeCourseId);
+    }
+
+    function getCourseMetrics(course) {
+      const total = course.roster.length;
+      const presentCount = course.roster.filter(r => r.present).length;
+      const quizCount = course.roster.filter(r => r.quizScore !== null).length;
+      const photosReady = course.photosCount > 0;
+
+      const attendanceComplete = presentCount === total && total > 0;
+      const quizComplete = quizCount === total && total > 0;
+      const photosComplete = photosReady;
+
+      const completedPillars = [attendanceComplete, quizComplete, photosComplete].filter(Boolean).length;
+      const isFullyComplete = completedPillars === 3;
+
+      return {
+        total,
+        presentCount,
+        quizCount,
+        photosReady,
+        attendanceComplete,
+        quizComplete,
+        photosComplete,
+        completedPillars,
+        isFullyComplete
+      };
+    }
+
+    function getCurrentFormattedTime() {
+      const now = new Date();
+      return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const icon = type === 'success'
+        ? `<svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`
+        : `<svg class="w-4 h-4 text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+
+      toast.className = 'pointer-events-auto flex items-center gap-2.5 bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700 animate-pop-in';
+      toast.innerHTML = `${icon}<span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 2800);
+    }
+
+    function triggerSimulatedSyncPulse() {
+      const dot = document.getElementById('sync-dot');
+      const text = document.getElementById('sync-text');
+      dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+      text.textContent = 'Syncing to SharePoint...';
+      setTimeout(() => {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        text.textContent = 'SharePoint Synced';
+      }, 650);
+    }
+
+    // =========================================================================
+    // 3. RENDER FUNCTIONS
+    // =========================================================================
+    function renderAll() {
+      renderCourseTabs();
+      renderDashboard();
+      renderMobileSimulator();
+    }
+
+    function renderCourseTabs() {
+      const container = document.getElementById('course-tabs');
+      container.innerHTML = courses.map(course => {
+        const metrics = getCourseMetrics(course);
+        const isActive = course.id === activeCourseId;
+        const statusDot = metrics.isFullyComplete
+          ? `<span class="w-2 h-2 rounded-full bg-emerald-500" title="100% Complete"></span>`
+          : `<span class="w-2 h-2 rounded-full bg-amber-500" title="Action Needed"></span>`;
+
+        return `
+          <button
+            onclick="selectCourse('${course.id}')"
+            class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition border ${
+              isActive
+                ? 'bg-indigo-50 text-indigo-700 border-indigo-200 shadow-2xs'
+                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-slate-900'
+            }"
+          >
+            ${statusDot}
+            <span>${course.title}</span>
+            <span class="font-mono text-[11px] opacity-75 tabular-nums">(${metrics.completedPillars}/3)</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderDashboard() {
+      const course = getActiveCourse();
+      const metrics = getCourseMetrics(course);
+
+      // Header Info
+      document.getElementById('course-code-badge').textContent = course.code;
+      document.getElementById('course-date-text').textContent = `${course.date} • Facilitator: ${course.facilitator}`;
+      document.getElementById('course-title').textContent = course.title;
+      document.getElementById('sharepoint-path').textContent = course.sharepointPath;
+
+      // Overall Completeness Status Banner
+      const banner = document.getElementById('overall-status-banner');
+      if (metrics.isFullyComplete) {
+        banner.className = 'shrink-0 flex items-center gap-3 px-4 py-2.5 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-900 transition-all duration-300';
+        banner.innerHTML = `
+          <div class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wide text-emerald-800">Folder Complete (3/3)</div>
+            <div class="text-xs text-emerald-700">All records verified & filed</div>
+          </div>
+        `;
+      } else {
+        const missingCount = 3 - metrics.completedPillars;
+        banner.className = 'shrink-0 flex items-center gap-3 px-4 py-2.5 rounded-xl border bg-amber-50 border-amber-200 text-amber-900 transition-all duration-300';
+        banner.innerHTML = `
+          <div class="w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wide text-amber-800">Incomplete (${metrics.completedPillars}/3)</div>
+            <div class="text-xs text-amber-700">${missingCount} record${missingCount > 1 ? 's' : ''} awaiting completion</div>
+          </div>
+        `;
+      }
+
+      // Pillars Fraction
+      document.getElementById('pillars-fraction').textContent = `${metrics.completedPillars} / 3`;
+
+      // --- Pillar 1: Attendance ---
+      const attPct = Math.round((metrics.presentCount / metrics.total) * 100);
+      const badgeAtt = document.getElementById('badge-attendance');
+      const barAtt = document.getElementById('attendance-progress-bar');
+      const cardAtt = document.getElementById('card-attendance');
+
+      document.getElementById('attendance-count-label').textContent = `${metrics.presentCount} / ${metrics.total} Present`;
+      barAtt.style.width = `${attPct}%`;
+
+      if (metrics.attendanceComplete) {
+        badgeAtt.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        badgeAtt.textContent = 'Complete';
+        barAtt.className = 'h-full bg-emerald-500 rounded-full transition-all duration-500';
+        cardAtt.classList.add('border-emerald-200/80');
+        document.getElementById('attendance-helper-text').textContent = '100% roster verified';
+      } else {
+        const rem = metrics.total - metrics.presentCount;
+        badgeAtt.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+        badgeAtt.textContent = 'In Progress';
+        barAtt.className = 'h-full bg-amber-500 rounded-full transition-all duration-500';
+        cardAtt.classList.remove('border-emerald-200/80');
+        document.getElementById('attendance-helper-text').textContent = `${rem} attendee${rem > 1 ? 's' : ''} remaining`;
+      }
+
+      // --- Pillar 2: Quiz Results ---
+      const quizPct = Math.round((metrics.quizCount / metrics.total) * 100);
+      const badgeQuiz = document.getElementById('badge-quiz');
+      const barQuiz = document.getElementById('quiz-progress-bar');
+      const btnSyncQuiz = document.getElementById('btn-sync-quiz');
+
+      document.getElementById('quiz-count-label').textContent = `${metrics.quizCount} / ${metrics.total} Scored`;
+      barQuiz.style.width = `${quizPct}%`;
+
+      if (metrics.quizComplete) {
+        badgeQuiz.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        badgeQuiz.textContent = 'Complete';
+        barQuiz.className = 'h-full bg-emerald-500 rounded-full transition-all duration-500';
+        btnSyncQuiz.classList.add('hidden');
+      } else {
+        badgeQuiz.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+        badgeQuiz.textContent = 'Pending';
+        barQuiz.className = 'h-full bg-amber-500 rounded-full transition-all duration-500';
+        btnSyncQuiz.classList.remove('hidden');
+      }
+
+      // --- Pillar 3: Course Photo Album ---
+      const badgePhotos = document.getElementById('badge-photos');
+      const photoContainer = document.getElementById('photo-preview-container');
+      const btnUploadPhotos = document.getElementById('btn-upload-photos');
+      const btnCopyAlbum = document.getElementById('btn-copy-album');
+
+      if (metrics.photosComplete) {
+        badgePhotos.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        badgePhotos.textContent = `Complete (${course.photosCount})`;
+        btnUploadPhotos.classList.add('hidden');
+        btnCopyAlbum.classList.remove('opacity-50', 'pointer-events-none');
+
+        photoContainer.innerHTML = `
+          <div class="grid grid-cols-4 gap-1.5">
+            ${course.photoThemes.map(p => `
+              <div class="aspect-square rounded-lg bg-gradient-to-br ${p.bg} p-1.5 flex flex-col justify-end text-white shadow-2xs relative overflow-hidden group">
+                <svg class="w-3.5 h-3.5 text-white/80 mb-auto" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span class="text-[9px] font-semibold leading-tight truncate">${p.label}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        badgePhotos.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+        badgePhotos.textContent = 'Empty (0)';
+        btnUploadPhotos.classList.remove('hidden');
+        btnCopyAlbum.classList.add('opacity-50', 'pointer-events-none');
+
+        photoContainer.innerHTML = `
+          <div class="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-3 text-center">
+            <p class="text-xs font-medium text-slate-600">No photos filed yet</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Upload batch to generate share link</p>
+          </div>
+        `;
+      }
+
+      // Render Roster Table
+      renderRosterTable(course);
+    }
+
+    function renderRosterTable(course) {
+      const tbody = document.getElementById('roster-table-body');
+      document.getElementById('roster-badge').textContent = `${course.roster.length} Enrolled`;
+
+      const filtered = course.roster.filter(emp => {
+        if (rosterFilter === 'present') return emp.present;
+        if (rosterFilter === 'pending') return !emp.present;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-8 text-center text-xs text-slate-500">
+              No attendees match the selected filter.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(emp => {
+        const attendanceCell = emp.present
+          ? `<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+               <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+               <span>Present</span>
+               <span class="text-[11px] font-mono text-emerald-600/90 ml-0.5">${emp.checkInTime}</span>
+             </div>`
+          : `<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+               <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+               <span>Pending Check-In</span>
+             </div>`;
+
+        const quizCell = emp.quizScore !== null
+          ? `<span class="font-mono text-xs font-semibold text-slate-800 tabular-nums">${emp.quizScore}%</span>`
+          : `<span class="text-xs text-slate-400 italic">Pending</span>`;
+
+        const actionCell = emp.present
+          ? `<span class="text-xs text-slate-400 font-medium">Verified</span>`
+          : `<button
+               onclick="prefillAndFocusQr('${emp.empId}')"
+               class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition"
+             >
+               <span>Test in QR</span>
+               <span>→</span>
+             </button>`;
+
+        return `
+          <tr class="hover:bg-slate-50/70 transition ${!emp.present ? 'bg-amber-50/20' : ''}">
+            <td class="py-3 px-4 font-mono text-xs font-semibold text-slate-800 tabular-nums">${emp.empId}</td>
+            <td class="py-3 px-4 font-medium text-slate-900 text-xs sm:text-sm">${emp.name}</td>
+            <td class="py-3 px-4 text-xs text-slate-600 hidden md:table-cell">${emp.dept}</td>
+            <td class="py-3 px-4 hidden sm:table-cell">
+              <span class="inline-flex items-center gap-1 text-xs font-medium text-sky-700 bg-sky-50 px-2 py-0.5 rounded border border-sky-200/70">
+                ✓ Enrolled
+              </span>
+            </td>
+            <td class="py-3 px-4">${attendanceCell}</td>
+            <td class="py-3 px-4 hidden sm:table-cell">${quizCell}</td>
+            <td class="py-3 px-4 text-right">${actionCell}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderMobileSimulator() {
+      const course = getActiveCourse();
+      const pendingEmployees = course.roster.filter(r => !r.present);
+
+      document.getElementById('mobile-course-code').textContent = course.code;
+      document.getElementById('mobile-course-title').textContent = course.title;
+
+      // Update mobile notification dot in responsive header
+      const dot = document.getElementById('mobile-pending-dot');
+      if (pendingEmployees.length > 0) {
+        dot.classList.remove('hidden');
+      } else {
+        dot.classList.add('hidden');
+      }
+
+      // Generate deterministic crisp SVG QR Code based on course code
+      renderGeneratedQrSvg(course.code);
+
+      // Update quick-fill pills for pending attendees
+      const pillsContainer = document.getElementById('pending-pills-container');
+      const countLabel = document.getElementById('pending-pill-count');
+
+      if (pendingEmployees.length > 0) {
+        countLabel.textContent = `${pendingEmployees.length} pending`;
+        pillsContainer.innerHTML = pendingEmployees.map(emp => `
+          <button
+            type="button"
+            onclick="fillEmpInput('${emp.empId}')"
+            class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-600 hover:text-white text-indigo-700 border border-indigo-200 text-xs font-mono font-semibold shadow-2xs transition flex items-center gap-1.5"
+          >
+            <span>${emp.empId}</span>
+            <span class="font-sans font-normal text-[11px] opacity-80">(${emp.name.split(' ')[0]})</span>
+          </button>
+        `).join('');
+      } else {
+        countLabel.textContent = '0 pending';
+        pillsContainer.innerHTML = `
+          <div class="text-xs text-emerald-700 font-medium flex items-center gap-1.5 py-0.5">
+            <span>✓ All enrolled employees are checked in!</span>
+          </div>
+        `;
+      }
+    }
+
+    function renderGeneratedQrSvg(seedText) {
+      const container = document.getElementById('qr-svg-container');
+      // Simple deterministic grid generator for visual QR authenticity
+      let hash = 0;
+      for (let i = 0; i < seedText.length; i++) {
+        hash = ((hash << 5) - hash) + seedText.charCodeAt(i);
+        hash |= 0;
+      }
+
+      const size = 9;
+      let rects = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          // Keep 3 corner finder patterns fixed
+          const isTopLeft = r < 3 && c < 3;
+          const isTopRight = r < 3 && c >= size - 3;
+          const isBottomLeft = r >= size - 3 && c < 3;
+
+          let filled = false;
+          if (isTopLeft || isTopRight || isBottomLeft) {
+            const lr = r % 3;
+            const lc = c % 3;
+            filled = !(lr === 1 && lc === 1);
+          } else {
+            filled = ((Math.abs(hash + r * 17 + c * 31)) % 3) !== 0;
+          }
+
+          if (filled) {
+            rects += `<rect x="${c * 10 + 5}" y="${r * 10 + 5}" width="8" height="8" rx="1.5" fill="#0f172a"/>`;
+          }
+        }
+      }
+
+      container.innerHTML = `
+        <svg viewBox="0 0 100 100" class="w-full h-full">
+          ${rects}
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 4. INTERACTIVE ACTIONS & EVENT HANDLERS
+    // =========================================================================
+    function selectCourse(courseId) {
+      activeCourseId = courseId;
+      rosterFilter = 'all';
+      updateFilterButtons();
+      resetMobileCheckInView();
+      renderAll();
+    }
+
+    function setRosterFilter(filter) {
+      rosterFilter = filter;
+      updateFilterButtons();
+      renderRosterTable(getActiveCourse());
+    }
+
+    function updateFilterButtons() {
+      ['all', 'pending', 'present'].forEach(f => {
+        const btn = document.getElementById(`filter-${f}`);
+        if (f === rosterFilter) {
+          btn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-xs transition';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition';
+        }
+      });
+    }
+
+    function fillEmpInput(empId) {
+      const input = document.getElementById('emp-id-input');
+      input.value = empId;
+      document.getElementById('mobile-error-msg').classList.add('hidden');
+      document.getElementById('clear-input-btn').classList.remove('hidden');
+      input.focus();
+    }
+
+    function clearMobileInput() {
+      const input = document.getElementById('emp-id-input');
+      input.value = '';
+      document.getElementById('clear-input-btn').classList.add('hidden');
+      document.getElementById('mobile-error-msg').classList.add('hidden');
+      input.focus();
+    }
+
+    function prefillAndFocusQr(empId) {
+      if (window.innerWidth < 1024) {
+        setMobileView('qr');
+      } else if (!desktopSimulatorVisible) {
+        toggleDesktopSimulator();
+      }
+      resetMobileCheckInView();
+      fillEmpInput(empId);
+    }
+
+    function focusQrSimulator() {
+      const course = getActiveCourse();
+      const firstPending = course.roster.find(r => !r.present);
+      if (firstPending) {
+        prefillAndFocusQr(firstPending.empId);
+      } else {
+        if (window.innerWidth < 1024) setMobileView('qr');
+        document.getElementById('emp-id-input').focus();
+      }
+    }
+
+    function handleMobileCheckIn(e) {
+      e.preventDefault();
+      const input = document.getElementById('emp-id-input');
+      const rawVal = input.value.trim().toUpperCase();
+      const errorBox = document.getElementById('mobile-error-msg');
+      const errorText = document.getElementById('mobile-error-text');
+
+      if (!rawVal) {
+        errorText.textContent = 'Please enter your Employee Number (e.g., EMP-1048).';
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      const course = getActiveCourse();
+      const employee = course.roster.find(r => r.empId.toUpperCase() === rawVal);
+
+      if (!employee) {
+        errorText.textContent = `"${rawVal}" is not on the MS Forms enrollment list for this course.`;
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      if (employee.present) {
+        errorText.textContent = `${employee.name} (${employee.empId}) already checked in at ${employee.checkInTime}.`;
+        errorBox.classList.remove('hidden');
+        return;
+      }
+
+      // Success! Update State
+      errorBox.classList.add('hidden');
+      const nowTime = getCurrentFormattedTime();
+      employee.present = true;
+      employee.checkInTime = nowTime;
+
+      const wasCompleteBefore = false;
+      const metricsAfter = getCourseMetrics(course);
+
+      // Update Dashboard & Mobile UI
+      triggerSimulatedSyncPulse();
+      renderAll();
+
+      // Switch mobile frame to success confirmation screen
+      document.getElementById('mobile-checkin-form-view').classList.add('hidden');
+      const successView = document.getElementById('mobile-success-view');
+      successView.classList.remove('hidden');
+
+      document.getElementById('success-attendee-name').textContent = `You're checked in, ${employee.name.split(' ')[0]}!`;
+      document.getElementById('success-attendee-meta').textContent = `${employee.empId} • Checked in at ${nowTime}`;
+      document.getElementById('success-folder-status').textContent = metricsAfter.isFullyComplete
+        ? '100% Complete 🎉'
+        : `${metricsAfter.completedPillars}/3 Pillars Complete`;
+
+      if (metricsAfter.isFullyComplete && !wasCompleteBefore) {
+        const banner = document.getElementById('overall-status-banner');
+        banner.classList.add('animate-complete-glow');
+        showToast(`All records complete for ${course.code}! SharePoint folder ready.`);
+      } else {
+        showToast(`Attendance logged for ${employee.name} (${employee.empId})`);
+      }
+    }
+
+    function resetMobileCheckInView() {
+      document.getElementById('mobile-success-view').classList.add('hidden');
+      document.getElementById('mobile-checkin-form-view').classList.remove('hidden');
+      clearMobileInput();
+    }
+
+    function simulateQuizSync() {
+      const course = getActiveCourse();
+      const sampleScores = [88, 92, 95, 84, 90];
+      const nowTime = getCurrentFormattedTime();
+
+      course.roster.forEach((emp, idx) => {
+        if (emp.quizScore === null) {
+          emp.quizScore = sampleScores[idx % sampleScores.length];
+          emp.quizTime = nowTime;
+        }
+      });
+
+      triggerSimulatedSyncPulse();
+      renderAll();
+      showToast('Remaining quiz scores exported to Quiz_Results.xlsx!');
+    }
+
+    function simulatePhotoUpload() {
+      const course = getActiveCourse();
+      course.photosCount = 12;
+      course.photoThemes = [
+        { label: 'Opening Circle', bg: 'from-amber-500 to-orange-600' },
+        { label: 'Roleplay Exercise', bg: 'from-indigo-500 to-purple-600' },
+        { label: 'Whiteboard Notes', bg: 'from-emerald-500 to-teal-600' },
+        { label: 'Closing Group', bg: 'from-blue-500 to-cyan-600' }
+      ];
+
+      triggerSimulatedSyncPulse();
+      renderAll();
+      showToast('12 course photos filed into /Course_Photos!');
+    }
+
+    function copyTextFromId(elementId, toastMsg) {
+      const text = document.getElementById(elementId).textContent.trim();
+      copyToClipboardFallback(text, toastMsg);
+    }
+
+    function copyAlbumLink() {
+      const course = getActiveCourse();
+      copyToClipboardFallback(course.albumLink, 'Shareable attendee photo album link copied!');
+    }
+
+    function copyToClipboardFallback(text, toastMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(toastMsg, 'info');
+      } catch (err) {
+        showToast('Copied to clipboard', 'info');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // Excel Preview Modal
+    function openExcelModal() {
+      const course = getActiveCourse();
+      const metrics = getCourseMetrics(course);
+      document.getElementById('excel-modal-subtitle').textContent = `${course.code}/Quiz_Results.xlsx`;
+      document.getElementById('excel-modal-summary').textContent = `${metrics.quizCount} / ${metrics.total} Submitted`;
+
+      const tbody = document.getElementById('excel-modal-tbody');
+      tbody.innerHTML = course.roster.map(emp => {
+        const hasScore = emp.quizScore !== null;
+        return `
+          <tr>
+            <td class="py-2 px-3 font-semibold text-slate-800">${emp.empId}</td>
+            <td class="py-2 px-3 font-sans text-slate-700">${emp.name}</td>
+            <td class="py-2 px-3 font-semibold ${hasScore ? 'text-slate-900' : 'text-slate-400'}">${hasScore ? emp.quizScore + '%' : '—'}</td>
+            <td class="py-2 px-3">
+              ${hasScore
+                ? `<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-sans font-semibold text-[11px]">PASS</span>`
+                : `<span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 font-sans font-semibold text-[11px]">PENDING</span>`
+              }
+            </td>
+            <td class="py-2 px-3 text-slate-500">${emp.quizTime || '—'}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const modal = document.getElementById('excel-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeExcelModal() {
+      const modal = document.getElementById('excel-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Responsive & Split View Toggles
+    function toggleDesktopSimulator() {
+      desktopSimulatorVisible = !desktopSimulatorVisible;
+      const panel = document.getElementById('qr-simulator-panel');
+      const label = document.getElementById('toggle-simulator-label');
+      if (desktopSimulatorVisible) {
+        panel.classList.remove('hidden');
+        label.textContent = 'Hide QR Simulator';
+      } else {
+        panel.classList.add('hidden');
+        label.textContent = 'Show QR Simulator';
+      }
+    }
+
+    function setMobileView(view) {
+      mobileActiveTab = view;
+      const ldPanel = document.getElementById('ld-dashboard-panel');
+      const qrPanel = document.getElementById('qr-simulator-panel');
+      const tabLd = document.getElementById('mobile-tab-ld');
+      const tabQr = document.getElementById('mobile-tab-qr');
+
+      if (view === 'ld') {
+        ldPanel.classList.remove('hidden');
+        qrPanel.classList.add('hidden', 'lg:block');
+        tabLd.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-xs transition';
+        tabQr.className = 'px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition flex items-center gap-1';
+      } else {
+        ldPanel.classList.add('hidden', 'lg:block');
+        qrPanel.classList.remove('hidden');
+        tabQr.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-xs transition flex items-center gap-1';
+        tabLd.className = 'px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition';
+      }
+    }
+
+    function resetDemoData() {
+      courses = JSON.parse(JSON.stringify(INITIAL_COURSES));
+      rosterFilter = 'all';
+      updateFilterButtons();
+      resetMobileCheckInView();
+      renderAll();
+      showToast('Synthetic workshop data reset to initial state', 'info');
+    }
+
+    // Input listener for clear button visibility
+    document.getElementById('emp-id-input').addEventListener('input', (e) => {
+      const clearBtn = document.getElementById('clear-input-btn');
+      document.getElementById('mobile-error-msg').classList.add('hidden');
+      if (e.target.value.trim().length > 0) {
+        clearBtn.classList.remove('hidden');
+      } else {
+        clearBtn.classList.add('hidden');
+      }
+    });
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.innerWidth < 1024) {
+        setMobileView('ld');
+      }
+      renderAll();
+    });
+  </script>
+</body>
+</html>
