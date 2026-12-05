@@ -32,13 +32,21 @@
     body {
       font-family: 'Inter', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
       background-color: #f6f8fc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-color: #f6f8fc;
       background-image:
         radial-gradient(1100px circle at 8% -6%, rgba(99, 102, 241, 0.09), transparent 55%),
         radial-gradient(900px circle at 92% 2%, rgba(14, 165, 233, 0.07), transparent 50%),
         radial-gradient(800px circle at 50% 100%, rgba(16, 185, 129, 0.04), transparent 55%);
-      background-attachment: fixed;
-      color: #0f172a;
-      -webkit-font-smoothing: antialiased;
     }
     h1, h2, .font-display {
       font-family: 'Plus Jakarta Sans', 'Inter', 'Noto Sans TC', 'PingFang TC', sans-serif;
@@ -93,6 +101,8 @@
     }
     @media print {
       body {
+        display: block !important;
+        min-height: auto !important;
         background: #ffffff !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
@@ -146,7 +156,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-base font-extrabold text-slate-900 truncate tracking-tight">CourseFlow L&D</h1>
-            <span data-i18n="headerBadge" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-gradient-to-r from-indigo-50 to-violet-50 text-indigo-700 border border-indigo-200/80 shadow-2xs">
+            <span data-i18n="headerBadge" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-gradient-to-r from-indigo-50 to-violet-50 text-indigo-700 border border-indigo-200/80 shadow-sm">
               HR L&D 完整版 • MVP 1–5 + 報告
             </span>
           </div>
@@ -158,7 +168,7 @@
       <div class="flex items-center gap-2 sm:gap-2.5">
         <!-- Mobile / Tablet View Toggle -->
         <div class="flex lg:hidden bg-slate-100 p-1 rounded-lg border border-slate-200">
-          <button id="mobile-tab-ld" onclick="setMobileView('ld')" data-i18n="mobileTabLd" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-xs transition">
+          <button id="mobile-tab-ld" onclick="setMobileView('ld')" data-i18n="mobileTabLd" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-sm transition">
             L&D 管理
           </button>
           <button id="mobile-tab-qr" onclick="setMobileView('qr')" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition flex items-center gap-1">
@@ -169,7 +179,7 @@
 
         <!-- Language Switcher (EN / 繁中) -->
         <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200" role="group" aria-label="Language switcher">
-          <button id="lang-btn-en" type="button" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-indigo-700 shadow-xs transition">
+          <button id="lang-btn-en" type="button" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-indigo-700 shadow-sm transition">
             EN
           </button>
           <button id="lang-btn-zh" type="button" onclick="setLanguage('zh')" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition">
@@ -233,7 +243,7 @@
       <section id="ld-dashboard-panel" class="w-full lg:flex-1 min-w-0 space-y-6">
 
         <!-- Course Header & Action Bar Card -->
-        <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+        <div class="bg-white/95 backdrop-blur-sm rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
           <div class="h-1 w-full bg-gradient-to-r from-indigo-600 via-sky-500 to-emerald-500"></div>
           <div class="p-5 sm:p-6">
           <div class="flex flex-col md:flex-row md:items-start justify-between gap-4">
@@ -482,7 +492,7 @@
 
               <!-- Filter Pills -->
               <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg">
-                <button onclick="setRosterFilter('all')" id="filter-all" data-i18n="filterAll" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-xs transition">全部</button>
+                <button onclick="setRosterFilter('all')" id="filter-all" data-i18n="filterAll" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-sm transition">全部</button>
                 <button onclick="setRosterFilter('pending')" id="filter-pending" data-i18n="filterPending" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition">待處理</button>
                 <button onclick="setRosterFilter('present')" id="filter-present" data-i18n="filterPresent" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition">已出席</button>
                 <button onclick="setRosterFilter('retake')" id="filter-retake" data-i18n="filterRetake" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition">需補考</button>
@@ -700,7 +710,7 @@
 
               <!-- State D: Instant Score & Auto-Save Confirmation Screen (No "Check In Another" button) -->
               <div id="mobile-success-view" class="hidden flex-1 flex flex-col items-center justify-center text-center py-2 animate-pop-in">
-                <div id="success-score-circle" class="w-20 h-20 rounded-full bg-emerald-100 text-emerald-700 border-4 border-emerald-200 flex flex-col items-center justify-center mb-2.5 shadow-xs">
+                <div id="success-score-circle" class="w-20 h-20 rounded-full bg-emerald-100 text-emerald-700 border-4 border-emerald-200 flex flex-col items-center justify-center mb-2.5 shadow-sm">
                   <span id="success-score-pct" class="text-xl font-bold font-mono leading-none">100%</span>
                   <span id="success-score-frac" class="text-[10px] font-semibold mt-0.5">3 / 3</span>
                 </div>
@@ -745,7 +755,7 @@
   </main>
 
   <!-- Modal 1: Classroom Projector QR Code (with Dynamic PIN & Quiz Lock Toggle) -->
-  <div id="classroom-qr-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 no-print">
+  <div id="classroom-qr-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden animate-pop-in">
       <div class="px-5 py-4 bg-indigo-600 text-white flex items-center justify-between">
         <div>
@@ -782,13 +792,13 @@
             <span id="modal-pin-timer-text" class="font-mono font-bold text-indigo-600 tabular-nums">30s</span>
           </div>
           <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-            <div id="modal-pin-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-1000 linear" style="width: 100%"></div>
+            <div id="modal-pin-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-1000 ease-linear" style="width: 100%"></div>
           </div>
         </div>
 
-        <h4 data-i18n="classroomQrHeadline" class="text-base font-bold text-slate-900 mt-4">請用手機掃描 QR Code 並輸入動態驗證碼</h4>
+        <h4 data-i18n="classroomQrHeadline" class="text-base font-bold text-slate-900 mt-4">請用手機掃描動態 QR Code（每 30 秒換碼）</h4>
         <p data-i18n="classroomQrDesc" class="text-xs text-slate-500 mt-1.5 leading-relaxed max-w-xs">
-          動態驗證碼有效防止代簽。學員簽到後可完成 3 題課堂 MC 測驗及滿意度評分，數據將自動存入課程報告及員工個人人事檔案。
+          每 30 秒自動更換新 QR Code；換碼後舊碼仍保留 30 秒填寫緩衝供正在輸入的學員提交（實際填寫時間 30–60 秒），有效防止截圖外傳代簽。
         </p>
 
         <div class="mt-5 w-full flex items-center gap-2">
@@ -804,7 +814,7 @@
   </div>
 
   <!-- Modal 2: Course Photo Evidence Upload & Gallery (Internal Record Only) -->
-  <div id="photo-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4 no-print">
+  <div id="photo-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-sm p-4 no-print">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full overflow-hidden animate-pop-in">
       <div class="px-5 py-4 bg-purple-950 text-white flex items-center justify-between">
         <div class="flex items-center gap-2.5">
@@ -839,7 +849,7 @@
           <p data-i18n="dropzoneTitle" class="text-sm font-bold text-slate-800">拖放課堂相片到此處，或點擊選擇檔案</p>
           <p data-i18n="dropzoneHint" class="text-xs text-slate-500 mt-1">相片將自動歸檔至 SharePoint 課程資料夾並納入課堂完整報告作存證</p>
           <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
-            <span data-i18n="chooseFilesBtn" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold shadow-xs">選擇本機相片</span>
+            <span data-i18n="chooseFilesBtn" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold shadow-sm">選擇本機相片</span>
             <button type="button" onclick="event.stopPropagation(); simulatePhotoUpload();" data-i18n="addSamplePhotosBtn" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
               + 一鍵加入示範相片
             </button>
@@ -864,7 +874,7 @@
   </div>
 
   <!-- Modal 3: Walk-In Attendee Registration -->
-  <div id="walkin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4 no-print">
+  <div id="walkin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-sm p-4 no-print">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden animate-pop-in">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div>
@@ -906,7 +916,7 @@
   </div>
 
   <!-- Modal 4: Preview Quiz Results Excel -->
-  <div id="excel-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
+  <div id="excel-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4 no-print">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-2xl w-full overflow-hidden animate-pop-in">
       <div class="px-5 py-4 bg-emerald-950 text-white flex items-center justify-between">
         <div class="flex items-center gap-2.5">
@@ -950,7 +960,7 @@
   </div>
 
   <!-- Modal 5: Individual Employee Personnel Training File (PDPO-Compliant HRIS View) -->
-  <div id="hr-file-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-xs p-4 no-print">
+  <div id="hr-file-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/55 backdrop-blur-sm p-4 no-print">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full overflow-hidden animate-pop-in">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
         <div class="flex items-center gap-3">
@@ -1025,7 +1035,7 @@
   </div>
 
   <!-- Modal 6: Standalone Course Training Report (Charts + Executive Summary + Print/PDF) -->
-  <div id="report-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-5">
+  <div id="report-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-5">
     <div id="report-modal-shell" class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-4xl w-full overflow-hidden animate-pop-in">
       <!-- Top Bar (hidden on print) -->
       <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-3 no-print">
@@ -1063,7 +1073,7 @@
   </div>
 
   <!-- Modal 7: Power Automate + SharePoint Webhook Settings -->
-  <div id="pa-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 no-print">
+  <div id="pa-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print">
     <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-xl w-full overflow-hidden animate-pop-in">
       <div class="px-5 py-4 bg-sky-950 text-white flex items-center justify-between">
         <div class="flex items-center gap-2.5">
@@ -1103,10 +1113,10 @@
         <div class="bg-slate-900 text-slate-100 rounded-xl p-4 space-y-2 text-xs">
           <div data-i18n="paSetupGuideTitle" class="font-bold text-sky-300">M365 Power Automate 4 步接駁設定（約 5 分鐘完成）：</div>
           <ol class="list-decimal list-inside space-y-1 text-slate-300 leading-relaxed">
-            <li data-i18n="paStep1">Trigger：選用 <strong>When an HTTP request is received</strong>（接收 JSON：<code>courseCode</code>、<code>fileName</code>、<code>sharepointPath</code>、<code>reportHtml</code>）</li>
-            <li data-i18n="paStep2">Action 1：<strong>OneDrive for Business — Create file</strong>（將 <code>reportHtml</code> 暫存為 <code>.html</code>）</li>
-            <li data-i18n="paStep3">Action 2：<strong>OneDrive for Business — Convert file</strong>（目標格式選 <code>PDF</code>）</li>
-            <li data-i18n="paStep4">Action 3：<strong>SharePoint — Create file</strong>（將轉換後嘅 PDF 寫入對應課程資料夾，檔名用 <code>fileName</code>）</li>
+            <li data-i18n="paStep1" data-i18n-html>Trigger：選用 <strong>When an HTTP request is received</strong>（接收 JSON：<code>courseCode</code>、<code>fileName</code>、<code>sharepointPath</code>、<code>reportHtml</code>）</li>
+            <li data-i18n="paStep2" data-i18n-html>Action 1：<strong>OneDrive for Business — Create file</strong>（將 <code>reportHtml</code> 暫存為 <code>.html</code>）</li>
+            <li data-i18n="paStep3" data-i18n-html>Action 2：<strong>OneDrive for Business — Convert file</strong>（目標格式選 <code>PDF</code>）</li>
+            <li data-i18n="paStep4" data-i18n-html>Action 3：<strong>SharePoint — Create file</strong>（將轉換後嘅 PDF 寫入對應課程資料夾，檔名用 <code>fileName</code>）</li>
           </ol>
         </div>
 
@@ -1268,10 +1278,10 @@
         paAutoTriggerTitle: '齊晒 3/3 紀錄時自動觸發存檔 PDF',
         paAutoTriggerDesc: '當出席、測驗及相片存證全部完成時，背景自動呼叫 Flow 將 PDF 存入該課程資料夾。',
         paSetupGuideTitle: 'M365 Power Automate 4 步接駁設定（約 5 分鐘完成）：',
-        paStep1: 'Trigger：選用 When an HTTP request is received（接收 courseCode、fileName、sharepointPath、reportHtml）',
-        paStep2: 'Action 1：OneDrive for Business — Create file（將 reportHtml 暫存為 .html）',
-        paStep3: 'Action 2：OneDrive for Business — Convert file（目標格式選 PDF）',
-        paStep4: 'Action 3：SharePoint — Create file（將 PDF 寫入對應課程資料夾，檔名用 fileName）',
+        paStep1: 'Trigger：選用 <strong>When an HTTP request is received</strong>（接收 JSON：<code>courseCode</code>、<code>fileName</code>、<code>sharepointPath</code>、<code>reportHtml</code>）',
+        paStep2: 'Action 1：<strong>OneDrive for Business — Create file</strong>（將 <code>reportHtml</code> 暫存為 <code>.html</code>）',
+        paStep3: 'Action 2：<strong>OneDrive for Business — Convert file</strong>（目標格式選 <code>PDF</code>）',
+        paStep4: 'Action 3：<strong>SharePoint — Create file</strong>（將轉換後嘅 PDF 寫入對應課程資料夾，檔名用 <code>fileName</code>）',
         savePaBtn: '儲存設定',
         paModeLiveBanner: '🟢 已連接真實 Power Automate Webhook：按「自動存檔 PDF」或齊晒 3/3 時將發送真實 HTTP POST 請求至你的 M365 Flow。',
         paModeDemoBanner: '🟡 目前為示範模擬模式（未填寫公司 Webhook URL）：系統將完整模擬 Power Automate 背景轉 PDF 並存入 SharePoint 嘅自動化流程。',
@@ -1360,6 +1370,7 @@
         toastCopiedFallback: '已複製到剪貼簿',
         toastReset: '示範數據已重設為初始狀態',
         photoModalCount: (n) => `已內部歸檔 ${n} 張課堂存證相片`,
+        photosArchivedMore: (n) => `其餘 +${n} 張已歸檔相片`,
         photoEmptyGallery: '此課程資料夾尚未上載相片，請拖放或選擇本機圖片。',
         excelSummary: (c, t) => `${c} / ${t} 人已提交`,
         excelPass: '及格',
@@ -1555,10 +1566,10 @@
         paAutoTriggerTitle: 'Auto-trigger PDF archive when 3/3 records complete',
         paAutoTriggerDesc: 'Automatically calls Power Automate in the background once attendance, quiz, and photo evidence are all complete.',
         paSetupGuideTitle: '4-Step M365 Power Automate Flow Setup (~5 mins):',
-        paStep1: 'Trigger: When an HTTP request is received (payload: courseCode, fileName, sharepointPath, reportHtml)',
-        paStep2: 'Action 1: OneDrive for Business — Create file (save reportHtml as temp .html)',
-        paStep3: 'Action 2: OneDrive for Business — Convert file (target format: PDF)',
-        paStep4: 'Action 3: SharePoint — Create file (write PDF into course folder as fileName)',
+        paStep1: 'Trigger: <strong>When an HTTP request is received</strong> (payload: <code>courseCode</code>, <code>fileName</code>, <code>sharepointPath</code>, <code>reportHtml</code>)',
+        paStep2: 'Action 1: <strong>OneDrive for Business — Create file</strong> (save <code>reportHtml</code> as temp <code>.html</code>)',
+        paStep3: 'Action 2: <strong>OneDrive for Business — Convert file</strong> (target format: <code>PDF</code>)',
+        paStep4: 'Action 3: <strong>SharePoint — Create file</strong> (write PDF into course folder as <code>fileName</code>)',
         savePaBtn: 'Save Settings',
         paModeLiveBanner: '🟢 Live Power Automate Webhook Connected: Clicking "Auto-Save PDF" or reaching 3/3 will send a live HTTP POST to your M365 Flow.',
         paModeDemoBanner: '🟡 Demo Simulation Mode (no Webhook URL set): Simulates the full background Power Automate PDF conversion & SharePoint filing pipeline.',
@@ -1647,6 +1658,7 @@
         toastCopiedFallback: 'Copied to clipboard',
         toastReset: 'Synthetic workshop data reset to initial state',
         photoModalCount: (n) => `${n} photo evidence file${n === 1 ? '' : 's'} archived internally`,
+        photosArchivedMore: (n) => `+${n} additional photo${n === 1 ? '' : 's'} already archived`,
         photoEmptyGallery: 'No photo evidence uploaded yet. Drag & drop or choose image files above.',
         excelSummary: (c, t) => `${c} / ${t} Submitted`,
         excelPass: 'PASS',
@@ -1704,12 +1716,15 @@
         },
         facilitator: 'Sarah Jenkins',
         classroomPin: '4829',
+        qrSeq: 1,
         checkInOpen: true,
         quizUnlocked: true,
         sharepointPath: 'SharePoint > L&D Training Records > 2026 > FY26-SEC-102_Cybersecurity_CohortB',
         pdfArchivedAt: null,
         pdfArchiveLive: false,
         pdfProcessingText: null,
+        pdfProcessingStep: null,
+        photosArchivedExtra: 10,
         photosCount: 14,
         photoThemes: [
           { label: { en: 'Keynote Kickoff', zh: '開場致詞' }, bg: 'from-indigo-500 to-blue-600' },
@@ -1777,12 +1792,15 @@
         },
         facilitator: 'David Thorne',
         classroomPin: '7315',
+        qrSeq: 1,
         checkInOpen: true,
         quizUnlocked: true,
         sharepointPath: 'SharePoint > L&D Training Records > 2026 > FY26-LDR-205_Leadership_Feedback',
         pdfArchivedAt: null,
         pdfArchiveLive: false,
         pdfProcessingText: null,
+        pdfProcessingStep: null,
+        photosArchivedExtra: 0,
         photosCount: 0,
         photoThemes: [],
         quiz: [
@@ -1843,12 +1861,15 @@
         },
         facilitator: 'Sarah Jenkins',
         classroomPin: '9042',
+        qrSeq: 1,
         checkInOpen: true,
         quizUnlocked: true,
         sharepointPath: 'SharePoint > L&D Training Records > 2026 > FY26-ONB-011_NewHire_NovBatch',
         pdfArchivedAt: '12:20 PM',
         pdfArchiveLive: false,
         pdfProcessingText: null,
+        pdfProcessingStep: null,
+        photosArchivedExtra: 18,
         photosCount: 22,
         photoThemes: [
           { label: { en: 'Welcome Breakfast', zh: '迎新早餐' }, bg: 'from-amber-500 to-orange-500' },
@@ -1908,6 +1929,10 @@
     let desktopSimulatorVisible = true;
     let mobileActiveTab = 'ld';
     let currentLang = 'en';
+    try {
+      const savedLang = localStorage.getItem('courseflow_lang') || localStorage.getItem('cf_lang');
+      if (savedLang === 'zh' || savedLang === 'en') currentLang = savedLang;
+    } catch (e) {}
     let currentMobileStep = 1; // 1: Check-in, 1.5: Locked Wait, 2: Quiz+Rating, 3: Done
     let activeQuizSession = null; // { empId, name, answers: [null,null,null], rating: null }
     let lastQuizResult = null;
@@ -1931,6 +1956,24 @@
     // =========================================================================
     function t(key) {
       return I18N[currentLang][key];
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[ch]));
+    }
+
+    function jsId(id) {
+      return encodeURIComponent(String(id ?? ''));
+    }
+
+    function syncPhotosCount(course) {
+      course.photosCount = course.photoThemes.length + (course.photosArchivedExtra || 0);
     }
 
     function translateDept(dept) {
@@ -2025,7 +2068,8 @@
         : `<svg class="w-4 h-4 text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
 
       toast.className = 'pointer-events-auto flex items-center gap-2.5 bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700 animate-pop-in';
-      toast.innerHTML = `${icon}<span>${message}</span>`;
+      toast.innerHTML = `${icon}<span></span>`;
+      toast.querySelector('span').textContent = message;
       container.appendChild(toast);
 
       setTimeout(() => {
@@ -2080,7 +2124,7 @@
       p2.textContent = t('step2Label');
       p3.textContent = t('step3Label');
 
-      const activeClass = 'px-2 py-0.5 rounded-full bg-white text-indigo-700 shadow-2xs';
+      const activeClass = 'px-2 py-0.5 rounded-full bg-white text-indigo-700 shadow-sm';
       const doneClass = 'px-2 py-0.5 rounded-full bg-emerald-400/30 text-white border border-emerald-300/50';
       const idleClass = 'px-2 py-0.5 rounded-full bg-indigo-500/70 text-indigo-100';
 
@@ -2096,16 +2140,18 @@
       const btnZh = document.getElementById('lang-btn-zh');
       const btnEn = document.getElementById('lang-btn-en');
       if (currentLang === 'zh') {
-        btnZh.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-indigo-700 shadow-xs transition';
+        btnZh.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-indigo-700 shadow-sm transition';
         btnEn.className = 'px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition';
       } else {
-        btnEn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-indigo-700 shadow-xs transition';
+        btnEn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-indigo-700 shadow-sm transition';
         btnZh.className = 'px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition';
       }
 
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
-        if (typeof t(key) === 'string') el.textContent = t(key);
+        if (typeof t(key) !== 'string') return;
+        if (el.hasAttribute('data-i18n-html')) el.innerHTML = t(key);
+        else el.textContent = t(key);
       });
       document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
         const key = el.getAttribute('data-i18n-placeholder');
@@ -2148,7 +2194,7 @@
             class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all duration-150 border ${
               isActive
                 ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm shadow-indigo-600/20'
-                : 'bg-white/90 text-slate-600 border-slate-200/90 hover:bg-white hover:border-slate-300 hover:text-slate-900 shadow-2xs'
+                : 'bg-white/90 text-slate-600 border-slate-200/90 hover:bg-white hover:border-slate-300 hover:text-slate-900 shadow-sm'
             }"
           >
             ${statusDot}
@@ -2277,15 +2323,15 @@
         photoContainer.innerHTML = `
           <div onclick="openPhotoModal()" class="grid grid-cols-4 gap-1.5 cursor-pointer group">
             ${previewItems.map(p => p.imgUrl
-              ? `<div class="aspect-square rounded-lg bg-slate-100 relative overflow-hidden border border-slate-200 shadow-2xs">
-                   <img src="${p.imgUrl}" alt="${p.label[currentLang]}" class="w-full h-full object-cover" />
+              ? `<div class="aspect-square rounded-lg bg-slate-100 relative overflow-hidden border border-slate-200 shadow-sm">
+                   <img src="${p.imgUrl}" alt="${escapeHtml(p.label[currentLang])}" class="w-full h-full object-cover" />
                  </div>`
-              : `<div class="aspect-square rounded-lg bg-gradient-to-br ${p.bg} p-1.5 flex flex-col justify-end text-white shadow-2xs relative overflow-hidden">
+              : `<div class="aspect-square rounded-lg bg-gradient-to-br ${p.bg} p-1.5 flex flex-col justify-end text-white shadow-sm relative overflow-hidden">
                    <svg class="w-3.5 h-3.5 text-white/80 mb-auto" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
                    </svg>
-                   <span class="text-[9px] font-semibold leading-tight truncate">${p.label[currentLang]}</span>
+                   <span class="text-[9px] font-semibold leading-tight truncate">${escapeHtml(p.label[currentLang])}</span>
                  </div>`
             ).join('')}
           </div>
@@ -2374,9 +2420,14 @@
           quizCell = `<span class="text-xs text-slate-400 italic">${t('quizPending')}</span>`;
         }
 
+        const empJs = jsId(emp.empId);
+        const empLabel = escapeHtml(emp.empId);
+        const nameLabel = escapeHtml(emp.name);
+        const deptLabel = escapeHtml(translateDept(emp.dept));
+
         // HR Personnel File Sync Cell
         const hrCell = emp.hrSynced
-          ? `<button onclick="openHrFileModal('${emp.empId}')" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">${t('hrSyncedPill')}</button>`
+          ? `<button onclick="openHrFileModal(decodeURIComponent('${empJs}'))" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">${t('hrSyncedPill')}</button>`
           : `<span class="text-[11px] text-slate-400">${t('hrPendingPill')}</span>`;
 
         // Actions Cell
@@ -2384,10 +2435,10 @@
         if (emp.status === 'pending') {
           actionCell = `
             <div class="inline-flex items-center justify-end gap-1.5">
-              <button onclick="prefillAndFocusQr('${emp.empId}')" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">
+              <button onclick="prefillAndFocusQr(decodeURIComponent('${empJs}'))" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">
                 ${t('testInQrBtn')}
               </button>
-              <select onchange="handleMarkAbsent('${emp.empId}', this.value); this.value='';" class="text-[11px] bg-white border border-slate-200 rounded-lg px-1.5 py-1 text-slate-600 hover:border-slate-300 cursor-pointer">
+              <select onchange="handleMarkAbsent(decodeURIComponent('${empJs}'), this.value); this.value='';" class="text-[11px] bg-white border border-slate-200 rounded-lg px-1.5 py-1 text-slate-600 hover:border-slate-300 cursor-pointer">
                 <option value="">${t('markAbsentSelect')}</option>
                 <option value="sick">${t('reasonSick')}</option>
                 <option value="biz">${t('reasonBiz')}</option>
@@ -2396,32 +2447,32 @@
             </div>`;
         } else if (emp.status === 'present' && emp.quizScore === null) {
           actionCell = `
-            <button onclick="prefillAndFocusQr('${emp.empId}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 transition">
+            <button onclick="prefillAndFocusQr(decodeURIComponent('${empJs}'))" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 transition">
               ${t('takeQuizBtn')} →
             </button>`;
         } else if (emp.quizScore !== null && emp.quizScore < 67 && !emp.retakeSent) {
           actionCell = `
-            <button onclick="sendRetakeReminder('${emp.empId}')" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition">
+            <button onclick="sendRetakeReminder(decodeURIComponent('${empJs}'))" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition">
               ${t('sendRetakeBtn')}
             </button>`;
         } else {
           actionCell = `
-            <button onclick="openHrFileModal('${emp.empId}')" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition inline-flex items-center justify-center">
+            <button onclick="openHrFileModal(decodeURIComponent('${empJs}'))" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition inline-flex items-center justify-center">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
             </button>`;
         }
 
-        const initials = emp.name.split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase();
+        const initials = escapeHtml(emp.name.split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase());
 
         return `
           <tr class="hover:bg-indigo-50/35 transition-colors duration-150 ${emp.status === 'pending' ? 'bg-amber-50/20' : ''}">
-            <td class="py-3.5 px-4 font-mono text-xs font-semibold text-slate-700 tabular-nums">${emp.empId}</td>
+            <td class="py-3.5 px-4 font-mono text-xs font-semibold text-slate-700 tabular-nums">${empLabel}</td>
             <td class="py-3.5 px-4">
-              <button onclick="openHrFileModal('${emp.empId}')" class="text-left group flex items-center gap-2.5">
+              <button onclick="openHrFileModal(decodeURIComponent('${empJs}'))" class="text-left group flex items-center gap-2.5">
                 <span class="w-8 h-8 rounded-full bg-gradient-to-br from-slate-100 to-slate-200 group-hover:from-indigo-100 group-hover:to-violet-100 text-slate-700 group-hover:text-indigo-700 font-bold text-[11px] flex items-center justify-center shrink-0 ring-1 ring-slate-200/80 transition">${initials}</span>
                 <span>
-                  <span class="block font-semibold text-slate-900 group-hover:text-indigo-600 text-xs sm:text-sm transition">${emp.name}</span>
-                  <span class="block text-[11px] text-slate-500">${translateDept(emp.dept)}</span>
+                  <span class="block font-semibold text-slate-900 group-hover:text-indigo-600 text-xs sm:text-sm transition">${nameLabel}</span>
+                  <span class="block text-[11px] text-slate-500">${deptLabel}</span>
                 </span>
               </button>
             </td>
@@ -2512,7 +2563,8 @@
         empId: employee.empId,
         name: employee.name,
         answers: new Array(course.quiz.length).fill(null),
-        rating: null
+        rating: null,
+        comment: ''
       };
 
       document.getElementById('mobile-checkin-form-view').classList.add('hidden');
@@ -2648,7 +2700,7 @@
       updateStepPills();
       document.getElementById('mobile-quiz-locked-view').classList.add('hidden');
       document.getElementById('quiz-error-msg').classList.add('hidden');
-      document.getElementById('feedback-comment-input').value = '';
+      document.getElementById('feedback-comment-input').value = (activeQuizSession && activeQuizSession.comment) ? activeQuizSession.comment : '';
       document.getElementById('mobile-quiz-view').classList.remove('hidden');
       renderQuizView();
     }
@@ -2666,9 +2718,9 @@
       document.getElementById('quiz-questions-container').innerHTML = questions.map((item, qIdx) => {
         const selectedOpt = activeQuizSession.answers[qIdx];
         return `
-          <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-2xs space-y-2">
+          <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm space-y-2">
             <p class="text-xs font-bold text-slate-800 leading-snug">
-              <span class="text-indigo-600 font-mono mr-1">Q${qIdx + 1}.</span>${item.q[currentLang]}
+              <span class="text-indigo-600 font-mono mr-1">Q${qIdx + 1}.</span>${escapeHtml(item.q[currentLang])}
             </p>
             <div class="space-y-1.5">
               ${item.options[currentLang].map((optText, optIdx) => {
@@ -2685,7 +2737,7 @@
                     <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-mono font-bold shrink-0 mt-0.5 ${
                       isSelected ? 'bg-indigo-600 text-white' : 'bg-white border border-slate-300 text-slate-500'
                     }">${letters[optIdx]}</span>
-                    <span class="leading-snug">${optText}</span>
+                    <span class="leading-snug">${escapeHtml(optText)}</span>
                   </label>
                 `;
               }).join('')}
@@ -2706,7 +2758,7 @@
           onclick="selectStarRating(${n})"
           class="w-8 h-8 rounded-lg flex items-center justify-center text-base transition border ${
             rating && n <= rating
-              ? 'bg-amber-400 text-white border-amber-500 shadow-2xs'
+              ? 'bg-amber-400 text-white border-amber-500 shadow-sm'
               : 'bg-white text-slate-300 border-amber-200 hover:text-amber-400'
           }"
         >★</button>
@@ -2745,7 +2797,7 @@
       const total = course.quiz.length;
       const scorePct = Math.round((correctCount / total) * 100);
       const nowTime = getCurrentFormattedTime();
-      const comment = document.getElementById('feedback-comment-input').value.trim();
+      const comment = (activeQuizSession.comment || document.getElementById('feedback-comment-input').value || '').trim();
 
       const employee = course.roster.find(r => r.empId === activeQuizSession.empId);
       const wasCompleteBefore = getCourseMetrics(course).isFullyComplete;
@@ -2795,8 +2847,8 @@
 
       const scoreCircle = document.getElementById('success-score-circle');
       scoreCircle.className = passed
-        ? 'w-20 h-20 rounded-full bg-emerald-100 text-emerald-700 border-4 border-emerald-200 flex flex-col items-center justify-center mb-2.5 shadow-xs'
-        : 'w-20 h-20 rounded-full bg-rose-100 text-rose-700 border-4 border-rose-200 flex flex-col items-center justify-center mb-2.5 shadow-xs';
+        ? 'w-20 h-20 rounded-full bg-emerald-100 text-emerald-700 border-4 border-emerald-200 flex flex-col items-center justify-center mb-2.5 shadow-sm'
+        : 'w-20 h-20 rounded-full bg-rose-100 text-rose-700 border-4 border-rose-200 flex flex-col items-center justify-center mb-2.5 shadow-sm';
 
       document.getElementById('success-score-pct').textContent = `${lastQuizResult.scorePct}%`;
       document.getElementById('success-score-frac').textContent = `${lastQuizResult.correctCount} / ${lastQuizResult.total}`;
@@ -2848,8 +2900,8 @@
       if (modalBar) {
         modalBar.style.width = `${Math.round((pinSecondsLeft / 30) * 100)}%`;
         modalBar.className = pinSecondsLeft <= 5
-          ? 'h-full bg-rose-500 rounded-full transition-all duration-1000 linear'
-          : 'h-full bg-indigo-600 rounded-full transition-all duration-1000 linear';
+          ? 'h-full bg-rose-500 rounded-full transition-all duration-1000 ease-linear'
+          : 'h-full bg-indigo-600 rounded-full transition-all duration-1000 ease-linear';
       }
 
       // Phone Simulator Scanned QR Countdown (remaining display time + 30s post-rotation grace)
@@ -2934,6 +2986,9 @@
       const course = getActiveCourse();
       course.quizUnlocked = !course.quizUnlocked;
       renderAll();
+      if (course.quizUnlocked && currentMobileStep === 1.5 && activeQuizSession) {
+        enterQuizStep();
+      }
       showToast(course.quizUnlocked ? t('toastQuizUnlocked') : t('toastQuizLocked'), 'info');
     }
 
@@ -3076,8 +3131,8 @@
         return `
           <tr>
             <td class="py-2.5 px-3 font-medium text-slate-900">
-              <div>${course.title[currentLang]}</div>
-              <div class="text-[10px] font-mono text-slate-400">${course.code}</div>
+              <div>${escapeHtml(course.title[currentLang])}</div>
+              <div class="text-[10px] font-mono text-slate-400">${escapeHtml(course.code)}</div>
             </td>
             <td class="py-2.5 px-3 text-slate-600">${course.date[currentLang]}</td>
             <td class="py-2.5 px-3 font-mono text-slate-700">${entry.status === 'present' ? course.hours.toFixed(1) + 'h' : '0.0h'}</td>
@@ -3119,8 +3174,8 @@
       modal.classList.remove('flex');
     }
 
-    function renderCourseReport() {
-      const course = getActiveCourse();
+    function renderCourseReport(targetCourse = getActiveCourse()) {
+      const course = targetCourse || getActiveCourse();
       const m = getCourseMetrics(course);
       const nowStr = new Date().toLocaleString();
 
@@ -3323,10 +3378,10 @@
                 ${comments.map(r => `
                   <div class="bg-slate-50 border border-slate-200/80 rounded-lg p-2.5 text-xs">
                     <div class="flex items-center justify-between mb-1">
-                      <span class="font-semibold text-slate-800">${r.name} <span class="text-slate-400 font-normal">(${translateDept(r.dept)})</span></span>
+                      <span class="font-semibold text-slate-800">${escapeHtml(r.name)} <span class="text-slate-400 font-normal">(${escapeHtml(translateDept(r.dept))})</span></span>
                       <span class="text-amber-500 font-mono font-bold">${r.rating}★</span>
                     </div>
-                    <p class="text-slate-600">「${r.comment}」</p>
+                    <p class="text-slate-600">「${escapeHtml(r.comment)}」</p>
                   </div>
                 `).join('')}
               </div>`
@@ -3353,9 +3408,9 @@
               <tbody class="divide-y divide-slate-100">
                 ${course.roster.map(r => `
                   <tr>
-                    <td class="py-2 px-3 font-mono font-semibold text-slate-800">${r.empId}</td>
-                    <td class="py-2 px-3 font-medium text-slate-900">${r.name}${r.source === 'walkin' ? ` <span class="text-[10px] text-purple-600 font-semibold">(Walk-in)</span>` : ''}</td>
-                    <td class="py-2 px-3 text-slate-600">${translateDept(r.dept)}</td>
+                    <td class="py-2 px-3 font-mono font-semibold text-slate-800">${escapeHtml(r.empId)}</td>
+                    <td class="py-2 px-3 font-medium text-slate-900">${escapeHtml(r.name)}${r.source === 'walkin' ? ` <span class="text-[10px] text-purple-600 font-semibold">(Walk-in)</span>` : ''}</td>
+                    <td class="py-2 px-3 text-slate-600">${escapeHtml(translateDept(r.dept))}</td>
                     <td class="py-2 px-3">${r.status === 'present' ? `${t('presentPill')} (${r.checkInTime})` : (r.status === 'excused' ? t('excusedPill')(getAbsenceLabel(r.absenceReason)) : (r.status === 'noshow' ? t('noShowPill') : t('pendingCheckInPill')))}</td>
                     <td class="py-2 px-3 font-mono font-semibold ${r.quizScore !== null ? (r.quizScore >= 67 ? 'text-emerald-700' : 'text-rose-600') : 'text-slate-400'}">${r.quizScore !== null ? r.quizScore + '%' : '—'}</td>
                     <td class="py-2 px-3 font-mono text-amber-600">${r.rating ? r.rating + '★' : '—'}</td>
@@ -3374,7 +3429,7 @@
             ? `<div class="grid grid-cols-4 gap-2">
                 ${course.photoThemes.slice(0, 8).map(p => p.imgUrl
                   ? `<div class="aspect-video rounded-lg overflow-hidden border border-slate-200"><img src="${p.imgUrl}" class="w-full h-full object-cover" /></div>`
-                  : `<div class="aspect-video rounded-lg bg-gradient-to-br ${p.bg} p-2 flex items-end text-white text-[10px] font-semibold">${p.label[currentLang]}</div>`
+                  : `<div class="aspect-video rounded-lg bg-gradient-to-br ${p.bg} p-2 flex items-end text-white text-[10px] font-semibold">${escapeHtml(p.label[currentLang])}</div>`
                 ).join('')}
               </div>`
             : `<p class="text-xs text-slate-400">${t('repNoPhotos')}</p>`
@@ -3506,9 +3561,9 @@
       }
 
       gallery.innerHTML = course.photoThemes.map((p, idx) => `
-        <div class="relative aspect-square rounded-xl overflow-hidden border border-slate-200 shadow-2xs group ${p.imgUrl ? 'bg-slate-100' : `bg-gradient-to-br ${p.bg}`}">
+        <div class="relative aspect-square rounded-xl overflow-hidden border border-slate-200 shadow-sm group ${p.imgUrl ? 'bg-slate-100' : `bg-gradient-to-br ${p.bg}`}">
           ${p.imgUrl
-            ? `<img src="${p.imgUrl}" alt="${p.label[currentLang]}" class="w-full h-full object-cover" />`
+            ? `<img src="${p.imgUrl}" alt="${escapeHtml(p.label[currentLang])}" class="w-full h-full object-cover" />`
             : `<div class="w-full h-full p-2.5 flex flex-col justify-between text-white">
                  <svg class="w-5 h-5 text-white/80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
@@ -3517,11 +3572,18 @@
                </div>`
           }
           <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-900/80 via-slate-900/40 to-transparent px-2 py-1.5">
-            <p class="text-[10px] font-semibold text-white truncate">${p.label[currentLang]}</p>
+            <p class="text-[10px] font-semibold text-white truncate">${escapeHtml(p.label[currentLang])}</p>
           </div>
           <button type="button" onclick="removePhotoItem(${idx})" class="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-slate-900/70 hover:bg-rose-600 text-white text-[10px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition">✕</button>
         </div>
       `).join('');
+      const extra = course.photosArchivedExtra || 0;
+      if (extra > 0) {
+        gallery.innerHTML += `
+          <div class="aspect-square rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center p-3 text-center">
+            <p class="text-[11px] font-semibold text-slate-600 leading-snug">${escapeHtml(t('photosArchivedMore')(extra))}</p>
+          </div>`;
+      }
     }
 
     function handleCardPhotoDragOver(e) { e.preventDefault(); document.getElementById('card-photos').classList.add('ring-2', 'ring-indigo-400', 'bg-indigo-50/30'); }
@@ -3553,35 +3615,40 @@
         showToast(t('toastNonImageSkipped'), 'info');
         return;
       }
-
       const course = getActiveCourse();
       const wasCompleteBefore = getCourseMetrics(course).isFullyComplete;
 
-      files.forEach(file => {
-        const imgUrl = URL.createObjectURL(file);
-        const cleanName = file.name.replace(/\.[^/.]+$/, '');
-        course.photoThemes.unshift({ label: { zh: cleanName, en: cleanName }, imgUrl, uploaded: true });
+      Promise.all(files.map(file => new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = () => resolve({
+          name: file.name.replace(/\.[^/.]+$/, ''),
+          dataUrl: reader.result
+        });
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(file);
+      }))).then(loaded => {
+        loaded.filter(Boolean).forEach(({ name, dataUrl }) => {
+          course.photoThemes.unshift({ label: { zh: name, en: name }, imgUrl: dataUrl, uploaded: true });
+        });
+        syncPhotosCount(course);
+        triggerSimulatedSyncPulse();
+        renderAll();
+        if (!document.getElementById('photo-modal').classList.contains('hidden')) renderPhotoModalGallery();
+
+        if (getCourseMetrics(course).isFullyComplete && !wasCompleteBefore) {
+          document.getElementById('overall-status-banner').classList.add('animate-complete-glow');
+          showToast(t('toastAllComplete')(course.code));
+          if (paAutoTrigger) triggerPowerAutomatePdfArchive(course, true);
+        } else {
+          showToast(t('toastPhotosUploaded')(loaded.filter(Boolean).length));
+        }
       });
-      course.photosCount += files.length;
-
-      triggerSimulatedSyncPulse();
-      renderAll();
-      if (!document.getElementById('photo-modal').classList.contains('hidden')) renderPhotoModalGallery();
-
-      if (getCourseMetrics(course).isFullyComplete && !wasCompleteBefore) {
-        document.getElementById('overall-status-banner').classList.add('animate-complete-glow');
-        showToast(t('toastAllComplete')(course.code));
-        if (paAutoTrigger) triggerPowerAutomatePdfArchive(course, true);
-      } else {
-        showToast(t('toastPhotosUploaded')(files.length));
-      }
     }
 
     function removePhotoItem(idx) {
       const course = getActiveCourse();
-      const removed = course.photoThemes.splice(idx, 1)[0];
-      if (removed && removed.imgUrl) { try { URL.revokeObjectURL(removed.imgUrl); } catch (e) {} }
-      course.photosCount = course.photoThemes.length === 0 ? 0 : Math.max(course.photoThemes.length, course.photosCount - 1);
+      course.photoThemes.splice(idx, 1);
+      syncPhotosCount(course);
       triggerSimulatedSyncPulse();
       renderAll();
       renderPhotoModalGallery();
@@ -3598,7 +3665,7 @@
         { label: { en: 'Closing Group', zh: '大合照' }, bg: 'from-blue-500 to-cyan-600' }
       ];
       course.photoThemes = [...sampleBatch, ...course.photoThemes];
-      course.photosCount += 12;
+      syncPhotosCount(course);
 
       triggerSimulatedSyncPulse();
       renderAll();
@@ -3661,17 +3728,18 @@
     }
 
     function renderPdfArchiveBar(course) {
+      if (!course || course.id !== activeCourseId) return;
       const bar = document.getElementById('pdf-archive-status-bar');
       if (!bar) return;
       const fileName = `${course.code}_Training_Report.pdf`;
 
-      if (course.pdfProcessingText) {
+      if (course.pdfProcessingStep) {
         bar.innerHTML = `
           <div class="flex items-center gap-2 text-sky-700 font-semibold">
             <span class="w-2 h-2 rounded-full bg-sky-500 animate-ping"></span>
-            <span>${t('pdfBarProcessing')(course.pdfProcessingText)}</span>
+            <span>${escapeHtml(t('pdfBarProcessing')(t(course.pdfProcessingStep)))}</span>
           </div>
-          <span class="font-mono text-[11px] text-sky-600">${fileName}</span>
+          <span class="font-mono text-[11px] text-sky-600">${escapeHtml(fileName)}</span>
         `;
       } else if (course.pdfArchivedAt) {
         bar.innerHTML = `
@@ -3694,22 +3762,22 @@
     }
 
     async function triggerPowerAutomatePdfArchive(course, isAutoTriggered) {
-      if (!course || course.pdfProcessingText) return;
+      if (!course || course.pdfProcessingStep) return;
       const fileName = `${course.code}_Training_Report.pdf`;
 
-      // Ensure latest report HTML is generated
-      renderCourseReport();
+      // Ensure latest report HTML is generated for this course (not whichever tab is active)
+      renderCourseReport(course);
       const reportBodyHtml = document.getElementById('report-printable-area').innerHTML;
-      const standaloneHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${fileName}</title><script src="https://cdn.tailwindcss.com"><\/script></head><body class="p-8 bg-white text-slate-900 font-sans">${reportBodyHtml}</body></html>`;
+      const standaloneHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${escapeHtml(fileName)}</title><script src="https://cdn.tailwindcss.com"><\/script></head><body class="p-8 bg-white text-slate-900 font-sans">${reportBodyHtml}</body></html>`;
 
-      course.pdfProcessingText = t('paStepRun1');
+      course.pdfProcessingStep = 'paStepRun1';
       renderPdfArchiveBar(course);
       triggerSimulatedSyncPulse();
 
       if (paWebhookUrl) {
         // LIVE POWER AUTOMATE WEBHOOK MODE
         try {
-          course.pdfProcessingText = t('paStepRun2');
+          course.pdfProcessingStep = 'paStepRun2';
           renderPdfArchiveBar(course);
           const resp = await fetch(paWebhookUrl, {
             method: 'POST',
@@ -3725,28 +3793,28 @@
             })
           });
           if (!resp.ok) throw new Error('HTTP ' + resp.status);
-          course.pdfProcessingText = null;
+          course.pdfProcessingStep = null;
           course.pdfArchivedAt = getCurrentFormattedTime();
           course.pdfArchiveLive = true;
           renderPdfArchiveBar(course);
           showToast(t('toastPdfAutoArchived')(fileName));
         } catch (err) {
-          course.pdfProcessingText = null;
+          course.pdfProcessingStep = null;
           renderPdfArchiveBar(course);
           showToast(t('toastPdfWebhookError'), 'info');
         }
       } else {
         // DEMO SIMULATION MODE (Realistic 3-step pipeline)
         setTimeout(() => {
-          course.pdfProcessingText = t('paStepRun2');
+          course.pdfProcessingStep = 'paStepRun2';
           renderPdfArchiveBar(course);
         }, 550);
         setTimeout(() => {
-          course.pdfProcessingText = t('paStepRun3');
+          course.pdfProcessingStep = 'paStepRun3';
           renderPdfArchiveBar(course);
         }, 1150);
         setTimeout(() => {
-          course.pdfProcessingText = null;
+          course.pdfProcessingStep = null;
           course.pdfArchivedAt = getCurrentFormattedTime();
           course.pdfArchiveLive = false;
           renderPdfArchiveBar(course);
@@ -3766,8 +3834,8 @@
         const passed = hasScore && emp.quizScore >= 67;
         return `
           <tr>
-            <td class="py-2 px-3 font-semibold text-slate-800">${emp.empId}</td>
-            <td class="py-2 px-3 font-sans text-slate-700">${emp.name}</td>
+            <td class="py-2 px-3 font-semibold text-slate-800">${escapeHtml(emp.empId)}</td>
+            <td class="py-2 px-3 font-sans text-slate-700">${escapeHtml(emp.name)}</td>
             <td class="py-2 px-3 font-semibold ${hasScore ? 'text-slate-900' : 'text-slate-400'}">${hasScore ? emp.quizScore + '%' : '—'}</td>
             <td class="py-2 px-3">
               ${hasScore
@@ -3816,26 +3884,34 @@
         const btn = document.getElementById(`filter-${f}`);
         if (!btn) return;
         btn.className = f === rosterFilter
-          ? 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-xs transition'
+          ? 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-sm transition'
           : 'px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition';
       });
     }
 
     function copySharePointPath() {
       const text = document.getElementById('sharepoint-path').textContent.trim();
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        showToast(t('sharePointCopiedToast'), 'info');
-      } catch (err) {
-        showToast(t('toastCopiedFallback'), 'info');
+      const copied = () => showToast(t('sharePointCopiedToast'), 'info');
+      const fallbackCopy = () => {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          copied();
+        } catch (err) {
+          showToast(t('toastCopiedFallback'), 'info');
+        }
+        document.body.removeChild(textarea);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(copied).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
       }
-      document.body.removeChild(textarea);
     }
 
     function toggleDesktopSimulator() {
@@ -3843,10 +3919,12 @@
       const panel = document.getElementById('qr-simulator-panel');
       const label = document.getElementById('toggle-simulator-label');
       if (desktopSimulatorVisible) {
-        panel.classList.remove('hidden');
+        panel.classList.remove('hidden', 'lg:hidden');
+        if (mobileActiveTab === 'ld') panel.classList.add('hidden', 'lg:block');
         label.textContent = t('hideQrSim');
       } else {
-        panel.classList.add('hidden');
+        panel.classList.remove('lg:block');
+        panel.classList.add('hidden', 'lg:hidden');
         label.textContent = t('showQrSim');
       }
     }
@@ -3859,23 +3937,35 @@
       const tabQr = document.getElementById('mobile-tab-qr');
 
       if (view === 'ld') {
-        ldPanel.classList.remove('hidden');
-        qrPanel.classList.add('hidden', 'lg:block');
-        tabLd.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-xs transition';
+        ldPanel.classList.remove('hidden', 'lg:hidden');
+        qrPanel.classList.remove('lg:block');
+        qrPanel.classList.add('hidden');
+        if (desktopSimulatorVisible) qrPanel.classList.add('lg:block');
+        else qrPanel.classList.add('lg:hidden');
+        tabLd.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-sm transition';
         tabQr.className = 'px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition flex items-center gap-1';
       } else {
         ldPanel.classList.add('hidden', 'lg:block');
-        qrPanel.classList.remove('hidden');
-        tabQr.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-xs transition flex items-center gap-1';
+        qrPanel.classList.remove('hidden', 'lg:hidden');
+        if (!desktopSimulatorVisible) qrPanel.classList.add('lg:hidden');
+        tabQr.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-sm transition flex items-center gap-1';
         tabLd.className = 'px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition';
       }
     }
 
     function resetDemoData() {
+      courses.forEach(c => {
+        (c.photoThemes || []).forEach(p => {
+          if (p.imgUrl && String(p.imgUrl).startsWith('blob:')) {
+            try { URL.revokeObjectURL(p.imgUrl); } catch (e) {}
+          }
+        });
+      });
       courses = JSON.parse(JSON.stringify(INITIAL_COURSES));
       rosterFilter = 'all';
       updateFilterButtons();
       resetMobileCheckInView();
+      startPinAutoRotationTimer();
       renderAll();
       showToast(t('toastReset'), 'info');
     }
@@ -3885,6 +3975,14 @@
       document.getElementById('mobile-error-msg').classList.add('hidden');
       if (e.target.value.trim().length > 0) clearBtn.classList.remove('hidden');
       else clearBtn.classList.add('hidden');
+    });
+
+    document.getElementById('feedback-comment-input').addEventListener('input', (e) => {
+      if (activeQuizSession) activeQuizSession.comment = e.target.value;
+    });
+
+    window.addEventListener('beforeprint', () => {
+      renderCourseReport(getActiveCourse());
     });
 
     window.addEventListener('DOMContentLoaded', () => {
