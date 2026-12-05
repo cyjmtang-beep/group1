@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CourseFlow L&D — Enterprise Training Automation Suite</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.10) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(14, 165, 233, 0.09) 0px, transparent 48%),
+        radial-gradient(at 85% 95%, rgba(16, 185, 129, 0.08) 0px, transparent 48%);
+      background-attachment: fixed;
+    }
+    .pro-card {
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .pro-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 38px -12px rgba(15, 23, 42, 0.12);
+    }
+  </style>
+</head>
+<body class="text-slate-900 min-h-screen flex flex-col">
+  <!-- Frosted Header -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/25">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+        </div>
+        <div>
+          <span class="text-base font-extrabold tracking-tight text-slate-900">CourseFlow L&amp;D</span>
+          <p data-en="Post-Training Admin &amp; Compliance Automation Platform" data-zh="企業課後培訓行政與合規自動化平台" class="text-xs text-slate-500">Post-Training Admin &amp; Compliance Automation Platform</p>
+        </div>
+      </div>
+
+      <div class="inline-flex items-center rounded-xl bg-slate-100 p-0.5 border border-slate-200">
+        <button id="btn-en" onclick="setLang('en')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-xs transition">EN</button>
+        <button id="btn-zh" onclick="setLang('zh')" class="px-3 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition">繁中</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10">
+    <!-- Hero Title -->
+    <section class="text-center max-w-3xl mx-auto space-y-3">
+      <span data-en="One-Stop HR &amp; L&amp;D Automation Suite" data-zh="HR &amp; L&amp;D 一站式數碼轉型方案" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/80">One-Stop HR &amp; L&amp;D Automation Suite</span>
+      <h1 data-en="Eliminate Manual Post-Training Admin" data-zh="告別繁複課後文書，零人手重工" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">Eliminate Manual Post-Training Admin</h1>
+      <p data-en="Unifies 30s rotating anti-proxy QR check-in, instant Walk-in registration, 3-question MC quiz &amp; L1 ratings, internal photo evidence, and dual-track archiving to SharePoint &amp; PDPO HR files." data-zh="整合 30 秒動態防代簽 QR 簽到、Walk-in 即場補錄、3 題課堂 MC 與滿意度評分、內部相片存證，並自動歸檔至 SharePoint 與員工個人人事檔案。" class="text-sm sm:text-base text-slate-600 leading-relaxed">
+        Unifies 30s rotating anti-proxy QR check-in, instant Walk-in registration, 3-question MC quiz &amp; L1 ratings, internal photo evidence, and dual-track archiving to SharePoint &amp; PDPO HR files.
+      </p>
+    </section>
+
+    <!-- 1080p Intro Video Showcase -->
+    <section class="bg-white rounded-3xl border border-slate-200/90 shadow-xl shadow-slate-900/5 overflow-hidden">
+      <div class="h-1.5 w-full bg-gradient-to-r from-indigo-600 via-sky-500 to-emerald-500"></div>
+      <div class="p-4 sm:p-6 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+            <h2 data-en="Product Walkthrough Video (English UI • Cantonese Narration • Full HD 1080p)" data-zh="產品介紹短片（英文介面 • 廣東話旁白 • Full HD 1080p）" class="text-sm sm:text-base font-bold text-slate-900">Product Walkthrough Video (English UI • Cantonese Narration • Full HD 1080p)</h2>
+          </div>
+          <a href="CourseFlow_LD_Intro.mp4" download class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition" data-en="⬇ Download MP4" data-zh="⬇ 下載 MP4 影片">⬇ Download MP4</a>
+        </div>
+        <div class="rounded-2xl overflow-hidden bg-slate-900 border border-slate-200">
+          <video controls preload="metadata" class="w-full aspect-video">
+            <source src="CourseFlow_LD_Intro.mp4" type="video/mp4" />
+          </video>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two Interactive App Versions -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- Card 1: Demo Pro -->
+      <div class="pro-card bg-white rounded-2xl border border-slate-200/90 shadow-md overflow-hidden flex flex-col justify-between">
+        <div>
+          <div class="h-1.5 w-full bg-indigo-600"></div>
+          <div class="p-6 space-y-3">
+            <span data-en="Best for Live Presentations • Split View" data-zh="適合簡報演示 • 同屏雙視角" class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">Best for Live Presentations • Split View</span>
+            <h3 data-en="Interactive Demo Hub (Demo Pro)" data-zh="互動示範版（Demo Pro）" class="text-xl font-bold text-slate-900">Interactive Demo Hub (Demo Pro)</h3>
+            <p data-en="Left L&amp;D Admin Dashboard paired with a built-in iPhone Attendee Simulator on the right. Preloaded with 3 sample corporate courses for instant end-to-end walkthroughs." data-zh="左邊展示 L&amp;D 管理控制台，右邊內置 iPhone 學員手機模擬器。預載 3 個企業課程模擬數據，方便一鍵體驗完整簽到、測驗、相片存證、員工檔案與課堂圖表報告。" class="text-sm text-slate-600 leading-relaxed">
+              Left L&amp;D Admin Dashboard paired with a built-in iPhone Attendee Simulator on the right. Preloaded with 3 sample corporate courses for instant end-to-end walkthroughs.
+            </p>
+          </div>
+        </div>
+        <div class="px-6 pb-6">
+          <a href="courseflow_l_d_demo_pro.html" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-b from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white text-sm font-semibold shadow-md shadow-indigo-600/20 transition">
+            <span data-en="Launch Interactive Demo Pro →" data-zh="開啟互動示範版（Demo Pro）→">Launch Interactive Demo Pro →</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Card 2: Production Pro -->
+      <div class="pro-card bg-white rounded-2xl border border-slate-200/90 shadow-md overflow-hidden flex flex-col justify-between">
+        <div>
+          <div class="h-1.5 w-full bg-emerald-500"></div>
+          <div class="p-6 space-y-3">
+            <span data-en="Live Classroom Ready • Real Scannable QR" data-zh="真實課堂使用 • 支援手機鏡頭掃 QR" class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Live Classroom Ready • Real Scannable QR</span>
+            <h3 data-en="Standalone Production App (Production Pro)" data-zh="現實使用版（Production Pro）" class="text-xl font-bold text-slate-900">Standalone Production App (Production Pro)</h3>
+            <p data-en="Create real courses &amp; 3-MC quizzes, import MS Forms CSV rosters, project real scannable 30s rotating QR codes (works directly with phone cameras on GitHub Pages), and export CSV/PDF reports." data-zh="支援建立自訂課程與 3 題 MC、匯入 MS Forms CSV 名單、投影真實動態防代簽 QR Code（部署於 GitHub Pages 後可直接用手機相機掃描進入學員頁面），以及匯出 CSV / PDF 報告。" class="text-sm text-slate-600 leading-relaxed">
+              Create real courses &amp; 3-MC quizzes, import MS Forms CSV rosters, project real scannable 30s rotating QR codes (works directly with phone cameras on GitHub Pages), and export CSV/PDF reports.
+            </p>
+          </div>
+        </div>
+        <div class="px-6 pb-6">
+          <a href="courseflow_l_d_production_pro.html" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white text-sm font-semibold shadow-md shadow-emerald-600/20 transition">
+            <span data-en="Launch Production Pro →" data-zh="開啟現實使用版（Production Pro）→">Launch Production Pro →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sample Workshop Photos Strip for Upload Testing -->
+    <section class="bg-white/90 rounded-2xl border border-slate-200/80 p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 data-en="Sample Classroom Photos (Download to Test Photo Evidence Upload)" data-zh="示範用課堂相片素材（可供下載測試「上載課堂相片」功能）" class="text-sm font-bold text-slate-900">Sample Classroom Photos (Download to Test Photo Evidence Upload)</h3>
+          <p data-en="Click any photo to download, then drag &amp; drop into Pillar 3 (Photo Evidence) to test automated archiving." data-zh="點擊任何相片即可下載，再拖放至系統第 3 項「課堂相片存證」測試自動觸發歸檔。" class="text-xs text-slate-500 mt-0.5">Click any photo to download, then drag &amp; drop into Pillar 3 (Photo Evidence) to test automated archiving.</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <a href="demo_photos/01_group_discussion.jpg" download class="group block rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+          <img src="demo_photos/01_group_discussion.jpg" alt="Group Discussion" class="w-full h-28 object-cover group-hover:scale-105 transition duration-300" />
+          <div class="px-2.5 py-1.5 text-[11px] font-medium text-slate-600 truncate">01_group_discussion.jpg</div>
+        </a>
+        <a href="demo_photos/02_trainer_presenting.jpg" download class="group block rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+          <img src="demo_photos/02_trainer_presenting.jpg" alt="Trainer Presenting" class="w-full h-28 object-cover group-hover:scale-105 transition duration-300" />
+          <div class="px-2.5 py-1.5 text-[11px] font-medium text-slate-600 truncate">02_trainer_presenting.jpg</div>
+        </a>
+        <a href="demo_photos/03_qr_scanning.jpg" download class="group block rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+          <img src="demo_photos/03_qr_scanning.jpg" alt="QR Scanning" class="w-full h-28 object-cover group-hover:scale-105 transition duration-300" />
+          <div class="px-2.5 py-1.5 text-[11px] font-medium text-slate-600 truncate">03_qr_scanning.jpg</div>
+        </a>
+        <a href="demo_photos/04_closing_group_photo.jpg" download class="group block rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+          <img src="demo_photos/04_closing_group_photo.jpg" alt="Closing Group Photo" class="w-full h-28 object-cover group-hover:scale-105 transition duration-300" />
+          <div class="px-2.5 py-1.5 text-[11px] font-medium text-slate-600 truncate">04_closing_group_photo.jpg</div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200/80 bg-white/60 py-5 text-center text-xs text-slate-500">
+    CourseFlow L&amp;D — Post-Training Administration &amp; Compliance Automation Suite
+  </footer>
+
+  <script>
+    function setLang(lang) {
+      document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+      document.title = lang === 'zh'
+        ? 'CourseFlow L&D — 一站式企業培訓自動化平台'
+        : 'CourseFlow L&D — Enterprise Training Automation Suite';
+      document.querySelectorAll('[data-en]').forEach(el => {
+        el.innerHTML = el.getAttribute(lang === 'zh' ? 'data-zh' : 'data-en');
+      });
+      document.getElementById('btn-en').className = lang === 'en'
+        ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-xs transition'
+        : 'px-3 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('btn-zh').className = lang === 'zh'
+        ? 'px-3 py-1 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-xs transition'
+        : 'px-3 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition';
+    }
+  </script>
+</body>
+</html>

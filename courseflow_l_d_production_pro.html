@@ -1,0 +1,1900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CourseFlow L&D Pro — Production Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'Noto Sans TC', 'PingFang TC', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          boxShadow: {
+            'card': '0 1px 2px 0 rgba(15, 23, 42, 0.03), 0 10px 28px -8px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(15, 23, 42, 0.02)',
+            'btn-indigo': '0 1px 2px rgba(15, 23, 42, 0.08), 0 6px 16px -4px rgba(79, 70, 229, 0.42), 0 1px 0 rgba(255, 255, 255, 0.22) inset',
+            'btn-emerald': '0 1px 2px rgba(15, 23, 42, 0.08), 0 6px 16px -4px rgba(5, 150, 105, 0.38), 0 1px 0 rgba(255, 255, 255, 0.22) inset',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+      background-color: #f6f8fc;
+      background-image:
+        radial-gradient(1100px circle at 8% -6%, rgba(99, 102, 241, 0.09), transparent 55%),
+        radial-gradient(900px circle at 92% 2%, rgba(14, 165, 233, 0.07), transparent 50%),
+        radial-gradient(800px circle at 50% 100%, rgba(16, 185, 129, 0.04), transparent 55%);
+      background-attachment: fixed;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', 'Noto Sans TC', 'PingFang TC', sans-serif;
+      letter-spacing: -0.02em;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .pro-card {
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.26s ease;
+    }
+    .pro-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.05), 0 18px 36px -10px rgba(79, 70, 229, 0.11);
+    }
+    @keyframes popIn {
+      0% { transform: translateY(6px) scale(0.97); opacity: 0; }
+      65% { transform: translateY(-1px) scale(1.005); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .animate-pop-in { animation: popIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .animate-enter { animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @media print {
+      body { background: #fff !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body > *:not(#report-modal) { display: none !important; }
+      #report-modal { position: static !important; display: block !important; background: #fff !important; padding: 0 !important; }
+      #report-modal-shell { box-shadow: none !important; border: none !important; max-width: 100% !important; width: 100% !important; border-radius: 0 !important; }
+      #report-printable-area { max-height: none !important; overflow: visible !important; padding: 12px !important; }
+      .no-print { display: none !important; }
+      .print-break-inside-avoid { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW A: STANDALONE REAL ATTENDEE MOBILE PORTAL (?mode=attendee)       -->
+  <!-- ===================================================================== -->
+  <div id="attendee-standalone-app" class="hidden min-h-screen flex flex-col items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200/80 overflow-hidden animate-enter">
+      <!-- Top Header -->
+      <div class="bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-700 text-white px-5 pt-5 pb-6">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span data-i18n="attPortalBadge" class="text-[11px] font-semibold uppercase tracking-wider text-indigo-200">學員簽到及課後評估</span>
+          <div class="flex items-center gap-1.5">
+            <span id="att-course-code" class="font-mono text-[11px] bg-indigo-700 px-2 py-0.5 rounded"></span>
+            <button onclick="toggleLanguageQuick()" class="px-2 py-0.5 rounded bg-indigo-500/70 hover:bg-indigo-500 text-[11px] font-semibold">EN / 繁中</button>
+          </div>
+        </div>
+        <h1 id="att-course-title" class="text-lg font-bold leading-snug"></h1>
+        <div class="mt-3 flex items-center gap-1.5 text-[10px] font-semibold">
+          <span id="att-step-1" class="px-2 py-0.5 rounded-full bg-white text-indigo-700">1. Check-In</span>
+          <span class="text-indigo-300">→</span>
+          <span id="att-step-2" class="px-2 py-0.5 rounded-full bg-indigo-500/70 text-indigo-100">2. Quiz + Rating</span>
+          <span class="text-indigo-300">→</span>
+          <span id="att-step-3" class="px-2 py-0.5 rounded-full bg-indigo-500/70 text-indigo-100">3. Synced</span>
+        </div>
+      </div>
+
+      <div class="p-5 -mt-3 bg-white rounded-t-2xl space-y-4">
+        <!-- Step 1: Check-In Form (No PIN needed; 60s rotating QR token + inline Walk-in shortcut) -->
+        <form id="att-checkin-view" onsubmit="handleRealAttendeeCheckIn(event)" class="space-y-4">
+          <!-- Live QR Remaining Fill Time Countdown -->
+          <div id="att-token-timer-box" class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span data-i18n="attQrValidLabel" class="font-semibold text-indigo-900">⏱ 此 QR 剩餘填寫時限</span>
+              <span id="att-token-countdown" class="font-mono font-bold text-indigo-700 tabular-nums">60s</span>
+            </div>
+            <div class="w-full h-1.5 bg-indigo-100 rounded-full overflow-hidden">
+              <div id="att-token-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-1000" style="width:100%"></div>
+            </div>
+          </div>
+
+          <p data-i18n="attCheckInHint" class="text-xs text-slate-600 leading-relaxed">
+            請自行輸入你的員工編號以完成簽到並進入課堂測驗（毋須輸入驗證碼）。
+          </p>
+
+          <div>
+            <label data-i18n="empIdLabel" class="block text-xs font-semibold text-slate-700 mb-1">員工編號</label>
+            <input id="att-emp-input" type="text" required placeholder="EMP-1001" autocomplete="off" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div id="att-error-box" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700"></div>
+
+          <!-- Inline Walk-In Shortcut (Shown automatically when Employee ID is not in roster) -->
+          <div id="att-walkin-shortcut" class="hidden p-3.5 rounded-xl bg-purple-50 border border-purple-200 space-y-2.5 animate-pop-in">
+            <div class="text-xs font-bold text-purple-900" id="att-walkin-msg"></div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="att-wi-name" type="text" data-i18n-placeholder="nameLabel" placeholder="學員姓名" class="px-3 py-2 rounded-lg border border-purple-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-purple-500" />
+              <input id="att-wi-dept" type="text" data-i18n-placeholder="deptLabel" placeholder="部門" class="px-3 py-2 rounded-lg border border-purple-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-purple-500" />
+            </div>
+            <button type="button" onclick="handleInlineWalkInSubmit()" class="w-full py-2.5 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold transition">
+              + <span data-i18n="quickWalkInBtn">即時補錄並完成簽到</span>
+            </button>
+          </div>
+
+          <button id="att-checkin-submit-btn" type="submit" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">
+            <span id="att-checkin-btn-label" data-i18n="attConfirmBtn">確認簽到並開始測驗</span>
+          </button>
+        </form>
+
+        <!-- Step 1.5: Quiz Locked Wait -->
+        <div id="att-locked-view" class="hidden py-6 text-center space-y-3 animate-pop-in">
+          <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-2xl font-bold">✓</div>
+          <h2 id="att-locked-title" class="text-base font-bold text-slate-900"></h2>
+          <p data-i18n="attLockedDesc" class="text-xs text-slate-500 leading-relaxed">導師將於落堂前解鎖課堂測驗與滿意度評分，請於完堂時按下方檢查。</p>
+          <button onclick="checkAttQuizUnlocked()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
+            <span data-i18n="attCheckUnlockBtn">檢查測驗是否已解鎖</span>
+          </button>
+        </div>
+
+        <!-- Step 2: 3 MC Questions + Level 1 Satisfaction -->
+        <form id="att-quiz-view" onsubmit="handleRealAttendeeQuizSubmit(event)" class="hidden space-y-4 animate-pop-in">
+          <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+            <span id="att-quiz-welcome" class="font-semibold text-emerald-900"></span>
+            <span id="att-quiz-progress" class="font-mono font-bold text-emerald-700">0 / 3</span>
+          </div>
+
+          <div id="att-quiz-questions" class="space-y-3"></div>
+
+          <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span data-i18n="satisfactionTitle" class="text-xs font-bold text-amber-950">課後滿意度評分（Level 1）</span>
+              <span id="att-star-val" class="text-xs font-mono font-bold text-amber-700">— / 5</span>
+            </div>
+            <div id="att-star-btns" class="flex items-center gap-1.5"></div>
+            <input id="att-comment-input" type="text" data-i18n-placeholder="feedbackPlaceholder" placeholder="一句課堂意見或建議（選填）" class="w-full px-3 py-2 rounded-lg border border-amber-200 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          </div>
+
+          <div id="att-quiz-err" class="hidden p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700"></div>
+
+          <button type="submit" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition">
+            <span data-i18n="submitQuizBtn">提交測驗及評分</span>
+          </button>
+        </form>
+
+        <!-- Step 3: Done (No Check-In-Another button) -->
+        <div id="att-done-view" class="hidden py-4 text-center space-y-3 animate-pop-in">
+          <div id="att-score-circle" class="w-20 h-20 rounded-full mx-auto flex flex-col items-center justify-center border-4">
+            <span id="att-score-pct" class="text-xl font-bold font-mono leading-none"></span>
+            <span id="att-score-frac" class="text-[10px] font-semibold mt-0.5"></span>
+          </div>
+          <span id="att-result-pill" class="inline-block px-3 py-0.5 rounded-full text-xs font-semibold"></span>
+          <h2 id="att-done-title" class="text-base font-bold text-slate-900"></h2>
+          <p id="att-done-meta" class="text-xs font-mono text-slate-500"></p>
+          <div id="att-review-grid" class="grid grid-cols-3 gap-1.5"></div>
+          <p data-i18n="safeToCloseNote" class="pt-2 text-xs text-slate-400">所有紀錄已自動同步至課程及人事檔案，你可以關閉此頁面。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW B: REAL PRODUCTION HR L&D ADMIN WORKSPACE                        -->
+  <!-- ===================================================================== -->
+  <div id="admin-production-app" class="flex-1 flex flex-col">
+    <!-- Top Header (Frosted Glass) -->
+    <header class="bg-white/80 backdrop-blur-xl border-b border-slate-200/75 sticky top-0 z-30 shadow-[0_1px_3px_rgba(15,23,42,0.03)] no-print">
+      <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-indigo-500 to-violet-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/25 ring-1 ring-white/25 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 13l2 2 4-4" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-sm sm:text-base font-extrabold text-slate-900 truncate tracking-tight">CourseFlow L&D</h1>
+              <span data-i18n="prodBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-gradient-to-r from-emerald-50 to-teal-50 text-emerald-700 border border-emerald-200/80 shadow-2xs">
+                現實使用版 • Production
+              </span>
+            </div>
+            <p data-i18n="prodSubtitle" class="text-xs text-slate-500 truncate hidden sm:block">真實 QR Code 課堂簽到、CSV 名單匯入、合規報告與 SharePoint 自動化</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Language Toggle (EN Default) -->
+          <div class="inline-flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+            <button id="lang-btn-en" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-indigo-700 shadow-xs transition">EN</button>
+            <button id="lang-btn-zh" onclick="setLanguage('zh')" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600 hover:text-slate-900 transition">繁中</button>
+          </div>
+
+          <!-- New Course -->
+          <button onclick="openNewCourseModal()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-b from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white active:scale-[0.98] transition shadow-btn-indigo">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            <span data-i18n="newCourseBtn">新增課程</span>
+          </button>
+
+          <!-- Power Automate & Hosting Settings -->
+          <button onclick="openSettingsModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200/80 transition">
+            <svg class="w-3.5 h-3.5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span data-i18n="settingsBtn" class="hidden sm:inline">系統與自動化設定</span>
+          </button>
+
+          <!-- Backup Export -->
+          <button onclick="exportBackupJson()" data-i18n-title="exportBackupTitle" title="匯出 JSON 備份" class="p-2 rounded-xl text-slate-500 hover:text-indigo-700 hover:bg-indigo-50 border border-slate-200/80 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Course Switcher Sub-bar -->
+    <div class="bg-white/65 backdrop-blur-md border-b border-slate-200/70 no-print">
+      <div class="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+          <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          <span data-i18n="courseListLabel">培訓課程資料夾：</span>
+        </div>
+        <div id="course-tabs" class="flex flex-wrap items-center gap-2"></div>
+      </div>
+    </div>
+
+    <!-- Main Admin Dashboard -->
+    <main class="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6 no-print animate-enter">
+
+      <!-- Course Header Card -->
+      <div class="bg-white/95 backdrop-blur-xs rounded-2xl border border-slate-200/80 shadow-card overflow-hidden">
+        <div class="h-1 w-full bg-gradient-to-r from-indigo-600 via-sky-500 to-emerald-500"></div>
+        <div class="p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+          <div class="space-y-2 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="course-code-badge" class="px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold bg-slate-100 text-slate-800 border border-slate-200/90"></span>
+              <span id="course-hours-badge" class="px-2.5 py-0.5 rounded-md text-xs font-mono font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200/80"></span>
+              <span id="course-meta-text" class="text-xs text-slate-500 font-medium"></span>
+            </div>
+            <h2 id="course-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight"></h2>
+            <code id="sharepoint-path" class="inline-block text-xs font-mono text-slate-600 bg-slate-50/90 border border-slate-200/80 rounded-lg px-3 py-1.5"></code>
+          </div>
+
+          <div id="overall-status-banner" class="shrink-0 flex items-center gap-3 px-4 py-2.5 rounded-xl border"></div>
+        </div>
+
+        <!-- Primary Action Bar -->
+        <div class="pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="openRealQrModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold bg-gradient-to-b from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-white shadow-btn-indigo active:scale-[0.98] transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+              <span data-i18n="projectRealQrBtn">投影真實課室 QR Code</span>
+            </button>
+            <button onclick="openAttendeeTab()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-white hover:bg-indigo-50/50 text-indigo-700 border border-indigo-200/90 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+              <span data-i18n="openAttendeeTabBtn">新分頁開啟學員頁</span>
+            </button>
+            <button onclick="openCsvImportModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-200/90 transition">
+              <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              <span data-i18n="importCsvBtn">匯入 MS Forms 名單 (CSV)</span>
+            </button>
+            <button onclick="openCourseReportModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold bg-gradient-to-b from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white shadow-btn-emerald active:scale-[0.98] transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              <span data-i18n="generateReportBtn">生成課堂完整報告</span>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <button onclick="downloadAttendanceCsv()" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-semibold transition">
+              <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span data-i18n="exportAttCsvBtn">匯出出席 CSV</span>
+            </button>
+            <button onclick="downloadQuizCsv()" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-semibold transition">
+              <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span data-i18n="exportQuizCsvBtn">匯出成績 CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Anti-Proxy Rotating QR (30s display + 30s fill = 60s total) & Gate Controls -->
+        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-medium">
+              <span data-i18n="dynamicQrLabel">防代簽動態 QR：</span>
+              <strong id="dashboard-qr-seq" class="font-mono text-indigo-700">#1</strong>
+              <span id="dashboard-pin-timer" class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 font-mono text-[10px] font-bold tabular-nums">30s</span>
+              <span data-i18n="qrGracePill" class="text-[10px] text-slate-500 hidden sm:inline">(Rotates every 30s • 30s grace after rotation)</span>
+              <button id="rotate-qr-btn" onclick="rotateQrToken(false)" class="text-slate-400 hover:text-indigo-600" title="Rotate to next QR now">↻</button>
+            </span>
+            <button id="toggle-checkin-btn" onclick="toggleCheckInOpen()" class="px-2.5 py-1 rounded-lg border font-semibold transition"></button>
+            <button id="toggle-quiz-btn" onclick="toggleQuizUnlocked()" class="px-2.5 py-1 rounded-lg border font-semibold transition"></button>
+          </div>
+          <div id="pdf-archive-bar" class="text-xs"></div>
+        </div>
+        </div>
+      </div>
+
+      <!-- 3-Pillar Completeness Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Pillar 1 -->
+        <div class="pro-card bg-white/95 rounded-2xl border border-slate-200/85 border-t-[3px] border-t-indigo-500 shadow-card p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 data-i18n="pillar1Title" class="text-sm font-bold text-slate-900">1. 出席紀錄表</h3>
+              <span id="badge-att" class="px-2.5 py-0.5 rounded-full text-xs font-semibold"></span>
+            </div>
+            <div class="flex justify-between text-xs text-slate-500 mb-1.5">
+              <span data-i18n="pillar1Sub">已核實出席／缺席</span>
+              <span id="att-count-text" class="font-bold text-slate-900 tabular-nums"></span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div id="att-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-300"></div>
+            </div>
+          </div>
+          <p id="att-helper" class="mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-500"></p>
+        </div>
+
+        <!-- Pillar 2 -->
+        <div class="pro-card bg-white/95 rounded-2xl border border-slate-200/85 border-t-[3px] border-t-emerald-500 shadow-card p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 data-i18n="pillar2Title" class="text-sm font-bold text-slate-900">2. 測驗成績與滿意度</h3>
+              <span id="badge-quiz" class="px-2.5 py-0.5 rounded-full text-xs font-semibold"></span>
+            </div>
+            <div class="flex justify-between text-xs text-slate-500 mb-1.5">
+              <span data-i18n="pillar2Sub">已提交測驗</span>
+              <span id="quiz-count-text" class="font-bold text-slate-900 tabular-nums"></span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div id="quiz-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-300"></div>
+            </div>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px]">
+            <span id="avg-score-pill" class="font-mono font-semibold text-slate-700"></span>
+            <span id="avg-sat-pill" class="font-mono font-semibold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200/70"></span>
+          </div>
+        </div>
+
+        <!-- Pillar 3: Drag & Drop Photo Evidence -->
+        <div
+          id="card-photos"
+          ondragover="event.preventDefault(); this.classList.add('ring-2','ring-indigo-400');"
+          ondragleave="this.classList.remove('ring-2','ring-indigo-400');"
+          ondrop="handlePhotoDrop(event)"
+          class="pro-card bg-white/95 rounded-2xl border border-slate-200/85 border-t-[3px] border-t-purple-500 shadow-card p-5 flex flex-col justify-between"
+        >
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 data-i18n="pillar3Title" class="text-sm font-bold text-slate-900">3. 課堂相片存證紀錄</h3>
+              <span id="badge-photos" class="px-2.5 py-0.5 rounded-full text-xs font-semibold"></span>
+            </div>
+            <p data-i18n="pillar3Sub" class="text-[11px] text-slate-500 mb-2">內部合規歸檔（不對外分享），支援直接拖放相片</p>
+            <div id="photo-strip"></div>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
+            <input id="photo-input-hidden" type="file" accept="image/*" multiple class="hidden" onchange="handlePhotoInputChange(event)" />
+            <button onclick="document.getElementById('photo-input-hidden').click()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700">
+              + <span data-i18n="uploadPhotoBtn">上載本機相片</span>
+            </button>
+            <button onclick="clearCoursePhotos()" class="text-[11px] text-slate-400 hover:text-rose-600" data-i18n="clearPhotosBtn">清空</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Roster Table -->
+      <div class="bg-white/95 rounded-2xl border border-slate-200/85 shadow-card overflow-hidden">
+        <div class="p-4 sm:px-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h3 data-i18n="rosterHeading" class="text-base font-bold text-slate-900">學員出席、測驗及人事檔案同步紀錄</h3>
+            <p data-i18n="rosterSub" class="text-xs text-slate-500 mt-0.5">點擊員工姓名檢視其個人人事培訓檔案（PDPO 分權私隱保護）</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openWalkInModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200">
+              + <span data-i18n="addWalkInBtn">現場補錄 (Walk-in)</span>
+            </button>
+            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg">
+              <button onclick="setFilter('all')" id="flt-all" data-i18n="fltAll" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-xs">全部</button>
+              <button onclick="setFilter('pending')" id="flt-pending" data-i18n="fltPending" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600">待處理</button>
+              <button onclick="setFilter('present')" id="flt-present" data-i18n="fltPresent" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600">已出席</button>
+              <button onclick="setFilter('retake')" id="flt-retake" data-i18n="fltRetake" class="px-2.5 py-1 rounded-md text-xs font-medium text-slate-600">需補考</button>
+            </div>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <th data-i18n="empIdLabel" class="py-3 px-4">員工編號</th>
+                <th data-i18n="thName" class="py-3 px-4">學員姓名（人事檔案）</th>
+                <th data-i18n="thSource" class="py-3 px-4 hidden md:table-cell">來源</th>
+                <th data-i18n="thAttendance" class="py-3 px-4">出席狀態</th>
+                <th data-i18n="thQuiz" class="py-3 px-4">測驗 / 評分</th>
+                <th data-i18n="thHrFile" class="py-3 px-4 hidden sm:table-cell">人事檔案</th>
+                <th data-i18n="thAction" class="py-3 px-4 text-right">操作</th>
+              </tr>
+            </thead>
+            <tbody id="roster-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS                                                                -->
+  <!-- ===================================================================== -->
+
+  <!-- Modal 1: REAL SCANNABLE QR CODE PROJECTOR -->
+  <div id="qr-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden animate-pop-in">
+      <div class="px-5 py-4 bg-indigo-600 text-white flex items-center justify-between">
+        <div>
+          <p data-i18n="qrModalSub" class="text-[11px] font-semibold uppercase tracking-wider text-indigo-200">課室投影專用 • 真實可掃描 QR Code</p>
+          <h3 id="qr-modal-title" class="text-base font-bold mt-0.5"></h3>
+        </div>
+        <button onclick="closeModal('qr-modal')" class="p-1.5 rounded-lg text-indigo-200 hover:text-white hover:bg-indigo-700">✕</button>
+      </div>
+      <div class="p-6 flex flex-col items-center text-center space-y-4">
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <span id="qr-modal-code" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200"></span>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">
+            QR <span id="qr-modal-seq">#1</span>
+          </span>
+          <span id="qr-modal-gate-pill" class="px-2.5 py-0.5 rounded-full text-xs font-semibold"></span>
+        </div>
+
+        <div class="relative p-3 bg-white rounded-2xl border-2 border-slate-200 shadow-sm">
+          <canvas id="real-qr-canvas" width="240" height="240"></canvas>
+          <div id="qr-closed-mask" class="hidden absolute inset-0 rounded-2xl bg-slate-900/85 flex flex-col items-center justify-center text-white">
+            <span class="text-3xl mb-1">🔒</span>
+            <span data-i18n="qrClosedText" class="text-sm font-bold">導師已關閉簽到通道</span>
+          </div>
+        </div>
+
+        <div class="w-full max-w-xs space-y-1">
+          <div class="flex justify-between text-[11px] text-slate-500">
+            <span data-i18n="qrRotateHint">每 30 秒自動換新 QR（換碼後舊碼保留 30 秒填寫緩衝）</span>
+            <span id="qr-modal-timer" class="font-mono font-bold text-indigo-600 tabular-nums">30s</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="qr-modal-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-1000"></div>
+          </div>
+        </div>
+
+        <div class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-left space-y-1">
+          <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <span data-i18n="qrEncodedUrlLabel">QR Code 內嵌真實連結：</span>
+            <button onclick="copyAttendeeUrl()" class="text-indigo-600 font-semibold hover:underline" data-i18n="copyUrlBtn">複製連結</button>
+          </div>
+          <code id="qr-encoded-url" class="block text-[11px] font-mono text-slate-700 break-all"></code>
+          <p id="qr-file-protocol-warning" class="hidden text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2 mt-1.5" data-i18n="fileUrlWarning">
+            提示：你目前以本機 file:// 開啟。如要讓現場同事用手機掃描，請將此 HTML 上載至公司內網／SharePoint／Netlify，並喺「系統設定」填入託管網址；本機測試可按下方「新分頁開啟學員頁」。
+          </p>
+        </div>
+
+        <div class="w-full flex items-center gap-2">
+          <button onclick="openAttendeeTab()" class="flex-1 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
+            <span data-i18n="openAttendeeTabBtn">新分頁開啟學員頁</span> ↗
+          </button>
+          <button onclick="closeModal('qr-modal')" data-i18n="closeBtn" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">關閉</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: NEW COURSE CREATION -->
+  <div id="new-course-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-xl w-full overflow-hidden animate-pop-in">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 data-i18n="newCourseModalTitle" class="text-sm font-bold">新增真實培訓課程與 3 題 MC 測驗</h3>
+        <button onclick="closeModal('new-course-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-white">✕</button>
+      </div>
+      <form onsubmit="handleCreateCourse(event)" class="p-5 max-h-[75vh] overflow-y-auto space-y-3.5 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label data-i18n="courseCodeLabel" class="block font-semibold text-slate-700 mb-1">課程編號</label>
+            <input id="nc-code" required placeholder="FY26-CMP-301" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono uppercase" />
+          </div>
+          <div>
+            <label data-i18n="courseHoursLabel" class="block font-semibold text-slate-700 mb-1">培訓時數 (hrs)</label>
+            <input id="nc-hours" type="number" step="0.5" min="0.5" value="2.0" required class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono" />
+          </div>
+        </div>
+        <div>
+          <label data-i18n="courseTitleLabel" class="block font-semibold text-slate-700 mb-1">Course Title</label>
+          <input id="nc-title" required placeholder="e.g. Anti-Bribery & Business Ethics Workshop" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label data-i18n="courseDateLabel" class="block font-semibold text-slate-700 mb-1">日期</label>
+            <input id="nc-date" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+          <div>
+            <label data-i18n="facilitatorLabel" class="block font-semibold text-slate-700 mb-1">導師姓名</label>
+            <input id="nc-facilitator" required placeholder="Sarah Jenkins" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+          </div>
+        </div>
+        <div>
+          <label data-i18n="spPathLabel" class="block font-semibold text-slate-700 mb-1">SharePoint 目標資料夾路徑</label>
+          <input id="nc-sp" required value="SharePoint > L&D Training Records > 2026 > " class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono" />
+        </div>
+        <div class="pt-2 border-t border-slate-200 space-y-2">
+          <div data-i18n="ncQuizHeading" class="font-bold text-indigo-700">課堂 3 題 MC 測驗（每題預設 4 選 1，可自訂或保留範本）</div>
+          <div id="nc-quiz-fields" class="space-y-2.5"></div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('new-course-modal')" data-i18n="cancelBtn" class="px-4 py-2 rounded-xl bg-slate-100 font-semibold text-slate-700">取消</button>
+          <button type="submit" data-i18n="createCourseSubmit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">建立課程</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: IMPORT MS FORMS CSV / EXCEL PASTE -->
+  <div id="csv-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full overflow-hidden animate-pop-in">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 data-i18n="csvModalTitle" class="text-sm font-bold">匯入真實 MS Forms 報名名單（CSV / Excel 貼上）</h3>
+        <button onclick="closeModal('csv-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="p-5 space-y-4 text-xs">
+        <div>
+          <label data-i18n="csvFileLabel" class="block font-semibold text-slate-700 mb-1.5">方法 1：上載 MS Forms 匯出之 .csv 檔案</label>
+          <input id="csv-file-input" type="file" accept=".csv,.txt" onchange="handleCsvFileRead(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:text-indigo-700 file:font-semibold hover:file:bg-indigo-100" />
+        </div>
+        <div>
+          <label data-i18n="csvPasteLabel" class="block font-semibold text-slate-700 mb-1.5">方法 2：直接從 Excel 複製貼上（格式：員工編號, 姓名, 部門）</label>
+          <textarea id="csv-paste-area" rows="6" placeholder="EMP-4001, Chan Tai Man, Finance&#10;EMP-4002, Wong Siu Ming, Operations&#10;EMP-4003, Lee Ka Yan, HR" class="w-full p-3 rounded-xl border border-slate-300 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button onclick="closeModal('csv-modal')" data-i18n="cancelBtn" class="px-4 py-2 rounded-xl bg-slate-100 font-semibold text-slate-700">取消</button>
+          <button onclick="handleImportCsvSubmit()" data-i18n="importNowBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">匯入名單</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: WALK-IN -->
+  <div id="walkin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden animate-pop-in">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 data-i18n="walkInTitle" class="text-sm font-bold">現場補錄學員（Walk-in）</h3>
+        <button onclick="closeModal('walkin-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-white">✕</button>
+      </div>
+      <form onsubmit="handleAddWalkIn(event)" class="p-5 space-y-3 text-xs">
+        <div>
+          <label data-i18n="empIdLabel" class="block font-semibold text-slate-700 mb-1">員工編號</label>
+          <input id="wi-id" required placeholder="EMP-5001" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono uppercase" />
+        </div>
+        <div>
+          <label data-i18n="nameLabel" class="block font-semibold text-slate-700 mb-1">學員姓名</label>
+          <input id="wi-name" required placeholder="Alex Wong" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div>
+          <label data-i18n="deptLabel" class="block font-semibold text-slate-700 mb-1">部門</label>
+          <input id="wi-dept" required placeholder="Operations" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('walkin-modal')" data-i18n="cancelBtn" class="px-4 py-2 rounded-xl bg-slate-100 font-semibold text-slate-700">取消</button>
+          <button type="submit" data-i18n="confirmBtn" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold">確認補錄</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 5: SETTINGS (Hosted URL + Power Automate Webhook) -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-xl w-full overflow-hidden animate-pop-in">
+      <div class="px-5 py-4 bg-sky-950 text-white flex items-center justify-between">
+        <h3 data-i18n="settingsModalTitle" class="text-sm font-bold">系統託管網址與 Power Automate 自動化設定</h3>
+        <button onclick="closeModal('settings-modal')" class="p-1.5 rounded-lg text-sky-200 hover:text-white">✕</button>
+      </div>
+      <form onsubmit="saveSettings(event)" class="p-5 max-h-[75vh] overflow-y-auto space-y-4 text-xs">
+        <div>
+          <label data-i18n="hostedUrlLabel" class="block font-semibold text-slate-700 mb-1">1. 真實 QR Code 指向網址（留空則自動使用目前瀏覽器網址）</label>
+          <input id="set-hosted-url" type="url" placeholder="https://lnd.yourcompany.com/courseflow_l_d_production.html" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono" />
+          <p data-i18n="hostedUrlHint" class="text-[11px] text-slate-500 mt-1">部署至公司內網、SharePoint、Netlify 或 GitHub Pages 後填入網址，即可讓全體員工用手機鏡頭掃描進入。</p>
+        </div>
+        <div>
+          <label data-i18n="paWebhookLabel" class="block font-semibold text-slate-700 mb-1">2. Power Automate HTTP Trigger Webhook URL（自動轉 PDF 存入 SharePoint）</label>
+          <input id="set-pa-url" type="url" placeholder="https://prod-xx.eastasia.logic.azure.com:443/workflows/..." class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono" />
+        </div>
+        <label class="flex items-center gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+          <input id="set-pa-auto" type="checkbox" class="rounded border-slate-300 text-sky-600" />
+          <span data-i18n="paAutoLabel" class="font-semibold text-slate-800">齊晒 3/3 紀錄時自動觸發 Power Automate 轉 PDF 存檔</span>
+        </label>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('settings-modal')" data-i18n="cancelBtn" class="px-4 py-2 rounded-xl bg-slate-100 font-semibold text-slate-700">取消</button>
+          <button type="submit" data-i18n="saveBtn" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold">儲存設定</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 6: HR PERSONNEL FILE -->
+  <div id="hr-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full overflow-hidden animate-pop-in">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <h3 id="hr-title" class="text-base font-bold"></h3>
+          <p id="hr-sub" class="text-xs text-slate-300 font-mono"></p>
+        </div>
+        <button onclick="closeModal('hr-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div id="hr-body" class="p-5 max-h-[70vh] overflow-y-auto space-y-4 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Modal 7: STANDALONE COURSE REPORT (CHARTS + SUMMARY + PDF PRINT) -->
+  <div id="report-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-5">
+    <div id="report-modal-shell" class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-4xl w-full overflow-hidden animate-pop-in">
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-2 no-print">
+        <h3 data-i18n="reportHeader" class="text-sm font-bold truncate">獨立課堂培訓總結報告（含圖表分析）</h3>
+        <div class="flex items-center gap-2">
+          <button onclick="triggerPdfArchive(getActiveCourse(), false)" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold">⚡ <span data-i18n="savePdfSpBtn">自動存檔 PDF</span></button>
+          <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">🖨 <span data-i18n="printPdfBtn">列印 / 另存 PDF</span></button>
+          <button onclick="closeModal('report-modal')" class="p-1.5 rounded-lg text-slate-400 hover:text-white">✕</button>
+        </div>
+      </div>
+      <div id="report-printable-area" class="p-6 max-h-[78vh] overflow-y-auto space-y-6 bg-white"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'courseflow_ld_prod_v1';
+    const SETTINGS_KEY = 'courseflow_ld_prod_settings_v1';
+
+    const I18N = {
+      zh: {
+        prodBadge: '現實使用版 • Production',
+        prodSubtitle: '真實 QR Code 課堂簽到、CSV 名單匯入、合規報告與 SharePoint 自動化',
+        newCourseBtn: '新增課程',
+        settingsBtn: '系統與自動化設定',
+        exportBackupTitle: '匯出 JSON 完整備份',
+        courseListLabel: '培訓課程資料夾：',
+        projectRealQrBtn: '投影真實課室 QR Code',
+        openAttendeeTabBtn: '新分頁開啟學員頁',
+        importCsvBtn: '匯入 MS Forms 名單 (CSV)',
+        generateReportBtn: '生成課堂完整報告',
+        exportAttCsvBtn: '匯出出席 CSV',
+        exportQuizCsvBtn: '匯出成績 CSV',
+        dynamicQrLabel: '防代簽動態 QR：',
+        qrGracePill: '（每 30s 換碼｜換碼後舊碼仍可填 30s）',
+        pillar1Title: '1. 出席紀錄表',
+        pillar1Sub: '已核實出席／缺席',
+        pillar2Title: '2. 測驗成績與滿意度',
+        pillar2Sub: '已提交測驗',
+        pillar3Title: '3. 課堂相片存證紀錄',
+        pillar3Sub: '內部合規歸檔（不對外分享），支援直接拖放相片',
+        uploadPhotoBtn: '上載本機相片',
+        clearPhotosBtn: '清空',
+        rosterHeading: '學員出席、測驗及人事檔案同步紀錄',
+        rosterSub: '點擊員工姓名檢視其個人人事培訓檔案（PDPO 分權私隱保護）',
+        addWalkInBtn: '現場補錄 (Walk-in)',
+        fltAll: '全部', fltPending: '待處理', fltPresent: '已出席', fltRetake: '需補考',
+        empIdLabel: '員工編號', thName: '學員姓名（人事檔案）', thSource: '來源', thAttendance: '出席狀態', thQuiz: '測驗 / 評分', thHrFile: '人事檔案', thAction: '操作',
+        qrModalSub: '課室投影專用 • 真實可掃描 QR Code',
+        qrClosedText: '導師已關閉簽到通道',
+        qrRotateHint: '每 30 秒自動換新 QR（換碼後舊碼保留 30 秒填寫緩衝）',
+        qrEncodedUrlLabel: 'QR Code 內嵌真實連結：',
+        copyUrlBtn: '複製連結',
+        fileUrlWarning: '提示：你目前以本機 file:// 開啟。如要讓現場同事用手機鏡頭掃描，請將此 HTML 上載至公司內網／SharePoint／Netlify，並喺「系統設定」填入託管網址；本機測試可按下方「新分頁開啟學員頁」。',
+        closeBtn: '關閉', cancelBtn: '取消', confirmBtn: '確認補錄', saveBtn: '儲存設定',
+        newCourseModalTitle: '新增真實培訓課程與 3 題 MC 測驗',
+        courseCodeLabel: '課程編號', courseHoursLabel: '培訓時數 (hrs)', courseTitleLabel: '課程名稱', courseDateLabel: '日期', facilitatorLabel: '導師姓名', spPathLabel: 'SharePoint 目標資料夾路徑',
+        ncQuizHeading: '課堂 3 題 MC 測驗（每題 4 選 1）', createCourseSubmit: '建立課程',
+        csvModalTitle: '匯入真實 MS Forms 報名名單（CSV / Excel 貼上）',
+        csvFileLabel: '方法 1：上載 MS Forms 匯出之 .csv 檔案',
+        csvPasteLabel: '方法 2：直接從 Excel 複製貼上（格式：員工編號, 姓名, 部門）',
+        importNowBtn: '匯入名單',
+        walkInTitle: '現場補錄學員（Walk-in）', nameLabel: '學員姓名', deptLabel: '部門',
+        settingsModalTitle: '系統託管網址與 Power Automate 自動化設定',
+        hostedUrlLabel: '1. 真實 QR Code 指向網址（留空則自動使用目前瀏覽器網址）',
+        hostedUrlHint: '部署至公司內網、SharePoint、Netlify 或 GitHub Pages 後填入網址，即可讓全體員工用手機鏡頭掃描進入。',
+        paWebhookLabel: '2. Power Automate HTTP Trigger Webhook URL（自動轉 PDF 存入 SharePoint）',
+        paAutoLabel: '齊晒 3/3 紀錄時自動觸發 Power Automate 轉 PDF 存檔',
+        reportHeader: '獨立課堂培訓總結報告（含圖表分析）', savePdfSpBtn: '自動存檔 PDF', printPdfBtn: '列印 / 另存 PDF',
+        attPortalBadge: '學員簽到及課後評估',
+        attQrValidLabel: '⏱ 此 QR 剩餘填寫時限',
+        attCheckInHint: '請自行輸入你的員工編號以完成簽到並進入課堂測驗（毋須輸入驗證碼）。',
+        quickWalkInBtn: '即時補錄並完成簽到',
+        attConfirmBtn: '確認簽到並開始測驗', attConfirmOnlyBtn: '確認開堂簽到',
+        attLockedDesc: '導師將於落堂前解鎖課堂測驗與滿意度評分，請於完堂時按下方檢查。',
+        attCheckUnlockBtn: '檢查測驗是否已解鎖',
+        satisfactionTitle: '課後滿意度評分（Level 1）', feedbackPlaceholder: '一句課堂意見或建議（選填）', submitQuizBtn: '提交測驗及評分',
+        safeToCloseNote: '所有紀錄已自動同步至課程及人事檔案，你可以關閉此頁面。',
+        // Dynamic
+        complete: '已完成', inProgress: '進行中', pending: '待完成',
+        openGate: '🟢 簽到開放中', closedGate: '🔴 簽到已關閉',
+        quizOpen: '🔓 測驗已解鎖', quizLock: '🔒 測驗已鎖定',
+        present: '已出席', pendingCheckIn: '待簽到', sick: '病假', biz: '公幹', noshow: '無故缺席',
+        pass: '及格', retake: '需補考', retakeSent: '已發提醒', sendRetake: '發送補考提醒',
+        hrFiled: '✓ 已歸檔', hrPending: '待同步', markAbsent: '標記缺席...',
+        errQrExpired: '此簽到 QR Code 已過期（換碼後 30 秒緩衝期已屆滿），請重新掃描課室大螢幕上的最新 QR Code。',
+        errClosed: '導師已關閉本堂簽到通道，如屬遲到請直接聯絡現場 L&D 同事。',
+        walkInShortcutMsg: (id) => `名單內未見員工編號「${id}」，如屬現場出席，請填寫姓名及部門即時補錄（Walk-in）：`,
+        errWalkInFields: '請填寫姓名及部門以完成現場補錄。',
+        errDone: (n, s) => `${n} 已完成簽到及測驗（${s}%）。`,
+        errQuizIncomplete: '請完成全部 3 題選擇題並點選 1–5 星滿意度評分。',
+        pdfArchived: (f, t) => `📄 <strong>${f}</strong> 已自動存入 SharePoint（${t}）`,
+        pdfIdle: (f) => `📄 目標 PDF：<code>${f}</code>`
+      },
+      en: {
+        prodBadge: 'Production Version',
+        prodSubtitle: 'Real Scannable QR Check-In, CSV Roster Import, Compliance Reports & SharePoint Automation',
+        newCourseBtn: 'New Course',
+        settingsBtn: 'Settings & Automation',
+        exportBackupTitle: 'Export JSON Backup',
+        courseListLabel: 'Course Folders:',
+        projectRealQrBtn: 'Project Real Classroom QR',
+        openAttendeeTabBtn: 'Open Attendee Page',
+        importCsvBtn: 'Import MS Forms CSV',
+        generateReportBtn: 'Generate Course Report',
+        exportAttCsvBtn: 'Export Attendance CSV',
+        exportQuizCsvBtn: 'Export Quiz CSV',
+        dynamicQrLabel: 'Rotating Anti-Proxy QR:',
+        qrGracePill: '(Rotates every 30s • 30s grace after rotation)',
+        pillar1Title: '1. Attendance Log',
+        pillar1Sub: 'Verified Present / Absent',
+        pillar2Title: '2. Quiz & Satisfaction',
+        pillar2Sub: 'Quiz Submissions',
+        pillar3Title: '3. Photo Evidence Archive',
+        pillar3Sub: 'Internal audit record (not shared externally) — drag & drop supported',
+        uploadPhotoBtn: 'Upload Local Photos',
+        clearPhotosBtn: 'Clear',
+        rosterHeading: 'Attendance, Quiz & HR Personnel File Sync',
+        rosterSub: 'Click any employee name to view their PDPO-isolated HR Training File',
+        addWalkInBtn: 'Add Walk-in',
+        fltAll: 'All', fltPending: 'Pending', fltPresent: 'Present', fltRetake: 'Retake',
+        empIdLabel: 'Emp ID', thName: 'Attendee (HR File)', thSource: 'Source', thAttendance: 'Attendance', thQuiz: 'Quiz / L1', thHrFile: 'HR File', thAction: 'Actions',
+        qrModalSub: 'CLASSROOM PROJECTOR • REAL SCANNABLE QR CODE',
+        qrClosedText: 'Check-In Closed by Facilitator',
+        qrRotateHint: 'Rotates every 30s (old QR stays valid 30s after rotation)',
+        qrEncodedUrlLabel: 'Real URL Encoded in QR Code:',
+        copyUrlBtn: 'Copy URL',
+        fileUrlWarning: 'Note: Opened via local file://. For attendees to scan with phone cameras, host this HTML on Intranet/SharePoint/Netlify and set the Hosted URL in Settings. For local testing, click "Open Attendee Page".',
+        closeBtn: 'Close', cancelBtn: 'Cancel', confirmBtn: 'Add', saveBtn: 'Save Settings',
+        newCourseModalTitle: 'Create Real Course & 3-Question MC Quiz',
+        courseCodeLabel: 'Course Code', courseHoursLabel: 'Hours', courseTitleLabel: 'Course Title', courseDateLabel: 'Date', facilitatorLabel: 'Facilitator', spPathLabel: 'SharePoint Folder Path',
+        ncQuizHeading: '3-Question MC Quiz (4 options each)', createCourseSubmit: 'Create Course',
+        csvModalTitle: 'Import MS Forms Roster (CSV / Excel Paste)',
+        csvFileLabel: 'Option 1: Upload .csv exported from MS Forms',
+        csvPasteLabel: 'Option 2: Paste from Excel (Employee ID, Full Name, Department)',
+        importNowBtn: 'Import Roster',
+        walkInTitle: 'Add Walk-In Attendee', nameLabel: 'Full Name', deptLabel: 'Department',
+        settingsModalTitle: 'Hosted URL & Power Automate Settings',
+        hostedUrlLabel: '1. Public/Intranet Hosted URL for Real QR Code (blank = current URL)',
+        hostedUrlHint: 'Enter the URL where this HTML is hosted so phone cameras open the live Attendee Portal directly.',
+        paWebhookLabel: '2. Power Automate HTTP Trigger Webhook URL (Auto-Save PDF to SharePoint)',
+        paAutoLabel: 'Auto-trigger Power Automate PDF archive when 3/3 records complete',
+        reportHeader: 'Standalone Course Training Report (Charts & Summary)', savePdfSpBtn: 'Auto-Save PDF', printPdfBtn: 'Print / Save PDF',
+        attPortalBadge: 'ATTENDEE CHECK-IN & EVALUATION',
+        attQrValidLabel: '⏱ QR Fill Time Remaining',
+        attCheckInHint: 'Enter your Employee Number to check in and start the post-class quiz (no PIN required).',
+        quickWalkInBtn: 'Quick Walk-In & Check In',
+        attConfirmBtn: 'Check In & Start Quiz', attConfirmOnlyBtn: 'Confirm Check-In',
+        attLockedDesc: 'The facilitator will unlock the quiz & rating survey before class ends. Tap below to check.',
+        attCheckUnlockBtn: 'Check if Quiz is Unlocked',
+        satisfactionTitle: 'Post-Training Satisfaction (Level 1)', feedbackPlaceholder: 'One-line comment or suggestion (optional)', submitQuizBtn: 'Submit Quiz & Rating',
+        safeToCloseNote: 'All records synced to Course & HR Files. You may now close this page.',
+        complete: 'Complete', inProgress: 'In Progress', pending: 'Pending',
+        openGate: '🟢 Check-In Open', closedGate: '🔴 Check-In Closed',
+        quizOpen: '🔓 Quiz Unlocked', quizLock: '🔒 Quiz Locked',
+        present: 'Present', pendingCheckIn: 'Pending', sick: 'Sick', biz: 'Business Trip', noshow: 'No-Show',
+        pass: 'PASS', retake: 'RETAKE', retakeSent: 'Reminder Sent', sendRetake: 'Send Reminder',
+        hrFiled: '✓ Filed', hrPending: 'Pending', markAbsent: 'Mark Absent...',
+        errQrExpired: 'This QR Code has expired (30s post-rotation grace ended). Please scan the latest QR Code on the classroom screen.',
+        errClosed: 'Check-in has been closed by the facilitator. Please contact L&D on-site.',
+        walkInShortcutMsg: (id) => `Employee ID "${id}" is not on the list. Fill in your Name & Dept below for instant Walk-in check-in:`,
+        errWalkInFields: 'Please enter both your Name and Department for Walk-in registration.',
+        errDone: (n, s) => `${n} already completed check-in & quiz (${s}%).`,
+        errQuizIncomplete: 'Please answer all 3 MC questions and select a 1–5 star rating.',
+        pdfArchived: (f, t) => `📄 <strong>${f}</strong> auto-filed to SharePoint (${t})`,
+        pdfIdle: (f) => `📄 Target PDF: <code>${f}</code>`
+      }
+    };
+
+    const DEFAULT_DATA = {
+      activeCourseId: 'FY26-SEC-102',
+      courses: [
+        {
+          id: 'FY26-SEC-102',
+          code: 'FY26-SEC-102',
+          title: 'FY26 Cybersecurity Essentials — Cohort B',
+          date: '2026-12-03',
+          hours: 3.0,
+          facilitator: 'Sarah Jenkins',
+          sharepointPath: 'SharePoint > L&D Training Records > 2026 > FY26-SEC-102',
+          qrSeq: 1,
+          qrTokens: [],
+          checkInOpen: true,
+          quizUnlocked: true,
+          pdfArchivedAt: null,
+          photos: [],
+          quiz: [
+            { q: 'What is the safest first step upon receiving a suspicious password-reset email?', options: ['Click the link to inspect it', 'Report it via the IT Phishing Alert button without clicking', 'Forward it to colleagues', 'Reply to the sender to verify'], answer: 1 },
+            { q: 'Which practice best protects your corporate accounts?', options: ['Reusing one password across tools', 'Writing passwords on sticky notes', 'Strong unique passwords + Multi-Factor Authentication (MFA)', 'Disabling automatic screen lock'], answer: 2 },
+            { q: 'What is required when accessing internal company systems over public Wi-Fi?', options: ['Approved corporate VPN connection', 'Browser incognito mode only', 'Forwarding files to personal email', 'No extra protection needed'], answer: 0 }
+          ],
+          roster: [
+            { empId: 'EMP-1001', name: 'Chan Tai Man', dept: 'Engineering', source: 'msforms', status: 'present', absenceReason: null, checkInTime: '09:02 AM', quizScore: 100, quizTime: '11:40 AM', rating: 5, comment: 'Practical phishing examples!', retakeSent: false, hrSynced: true },
+            { empId: 'EMP-1002', name: 'Wong Siu Ming', dept: 'Finance', source: 'msforms', status: 'present', absenceReason: null, checkInTime: '09:05 AM', quizScore: 67, quizTime: '11:44 AM', rating: 4, comment: 'Clear and well-paced session.', retakeSent: false, hrSynced: true },
+            { empId: 'EMP-1003', name: 'Lee Ka Yan', dept: 'Operations', source: 'msforms', status: 'pending', absenceReason: null, checkInTime: null, quizScore: null, quizTime: null, rating: null, comment: '', retakeSent: false, hrSynced: false }
+          ]
+        }
+      ]
+    };
+
+    let state = loadState();
+    let settings = loadSettings();
+    let currentLang = 'en';
+    let rosterFilter = 'all';
+    let pinSecondsLeft = 30;
+    let attSession = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.courses) && parsed.courses.length > 0) {
+            // Auto-migrate untouched starter course from legacy Chinese default to English
+            const c0 = parsed.courses[0];
+            if (c0 && c0.id === 'FY26-SEC-102' && c0.title === 'FY26 網絡安全基礎課程 — B 班') {
+              c0.title = DEFAULT_DATA.courses[0].title;
+              c0.quiz = JSON.parse(JSON.stringify(DEFAULT_DATA.courses[0].quiz));
+              if (c0.roster && c0.roster[0] && c0.roster[0].comment === '釣魚演練好實用！') c0.roster[0].comment = 'Practical phishing examples!';
+              if (c0.roster && c0.roster[1] && c0.roster[1].comment === '節奏明快清晰。') c0.roster[1].comment = 'Clear and well-paced session.';
+            }
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(SETTINGS_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { lang: 'en', hostedUrl: '', paWebhookUrl: '', paAutoTrigger: true };
+    }
+
+    function persistSettings() {
+      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {}
+    }
+
+    function t(k) { return I18N[currentLang][k]; }
+
+    function getActiveCourse() {
+      return state.courses.find(c => c.id === state.activeCourseId) || state.courses[0];
+    }
+
+    function nowTimeStr() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function showToast(msg, type = 'success') {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto flex items-center gap-2 bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg border border-slate-700 animate-pop-in';
+      el.innerHTML = `<span class="${type === 'success' ? 'text-emerald-400' : 'text-sky-400'}">●</span><span>${msg}</span>`;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      settings.lang = lang;
+      persistSettings();
+      applyTranslations();
+      if (isAttendeeMode()) renderAttendeePortal();
+      else renderAdminAll();
+    }
+
+    function toggleLanguageQuick() {
+      setLanguage(currentLang === 'zh' ? 'en' : 'zh');
+    }
+
+    function applyTranslations() {
+      document.documentElement.lang = currentLang === 'zh' ? 'zh-Hant' : 'en';
+      const bZh = document.getElementById('lang-btn-zh');
+      const bEn = document.getElementById('lang-btn-en');
+      if (bZh && bEn) {
+        bZh.className = currentLang === 'zh' ? 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-indigo-700 shadow-xs' : 'px-2.5 py-1 rounded-md text-xs font-medium text-slate-600';
+        bEn.className = currentLang === 'en' ? 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-indigo-700 shadow-xs' : 'px-2.5 py-1 rounded-md text-xs font-medium text-slate-600';
+      }
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (typeof t(k) === 'string') el.textContent = t(k);
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const k = el.getAttribute('data-i18n-placeholder');
+        if (typeof t(k) === 'string') el.setAttribute('placeholder', t(k));
+      });
+      document.title = currentLang === 'zh' ? 'CourseFlow L&D Pro — 現實使用版（Production）' : 'CourseFlow L&D Pro — Production Edition';
+      const s1 = document.getElementById('att-step-1');
+      const s2 = document.getElementById('att-step-2');
+      const s3 = document.getElementById('att-step-3');
+      if (s1) s1.textContent = currentLang === 'zh' ? '1. 簽到' : '1. Check-In';
+      if (s2) s2.textContent = currentLang === 'zh' ? '2. 測驗＋評分' : '2. Quiz + Rating';
+      if (s3) s3.textContent = currentLang === 'zh' ? '3. 完成歸檔' : '3. Synced';
+      const ncTitle = document.getElementById('nc-title');
+      if (ncTitle) ncTitle.setAttribute('placeholder', currentLang === 'zh' ? '例如：反貪污與商業道德合規培訓' : 'e.g. Anti-Bribery & Business Ethics Workshop');
+      const rotBtn = document.getElementById('rotate-qr-btn');
+      if (rotBtn) rotBtn.setAttribute('title', currentLang === 'zh' ? '立即換下一個 QR' : 'Rotate to next QR now');
+    }
+
+    function getMetrics(course) {
+      const total = course.roster.length;
+      const presentList = course.roster.filter(r => r.status === 'present');
+      const pendingCount = course.roster.filter(r => r.status === 'pending').length;
+      const excusedCount = course.roster.filter(r => r.status === 'excused').length;
+      const noShowCount = course.roster.filter(r => r.status === 'noshow').length;
+      const walkInCount = presentList.filter(r => r.source === 'walkin').length;
+      const quizDone = presentList.filter(r => r.quizScore !== null);
+      const passed = quizDone.filter(r => r.quizScore >= 67).length;
+      const retakeCount = quizDone.filter(r => r.quizScore < 67).length;
+      const avgScore = quizDone.length ? Math.round(quizDone.reduce((s, r) => s + r.quizScore, 0) / quizDone.length) : 0;
+      const rated = presentList.filter(r => r.rating !== null);
+      const avgRating = rated.length ? (rated.reduce((s, r) => s + r.rating, 0) / rated.length).toFixed(1) : null;
+      const attComplete = total > 0 && pendingCount === 0;
+      const quizComplete = presentList.length > 0 && quizDone.length === presentList.length && pendingCount === 0;
+      const photoComplete = course.photos.length > 0;
+      const pillars = [attComplete, quizComplete, photoComplete].filter(Boolean).length;
+      return {
+        total, presentCount: presentList.length, pendingCount, excusedCount, noShowCount, walkInCount,
+        accounted: total - pendingCount, quizCount: quizDone.length, passed, retakeCount, avgScore, avgRating,
+        ratedCount: rated.length, attComplete, quizComplete, photoComplete, pillars, isFull: pillars === 3,
+        attRate: total ? Math.round((presentList.length / total) * 100) : 0,
+        passRate: quizDone.length ? Math.round((passed / quizDone.length) * 100) : 0,
+        hrSyncedCount: course.roster.filter(r => r.hrSynced).length
+      };
+    }
+
+    // =========================================================================
+    // REAL ROTATING QR CODE (30s DISPLAY + 30s FILL GRACE = 60s TOTAL VALIDITY)
+    // =========================================================================
+    function generateTokenString() {
+      return Math.random().toString(36).slice(2, 10).toUpperCase();
+    }
+
+    function ensureActiveQrToken(course) {
+      if (!Array.isArray(course.qrTokens)) course.qrTokens = [];
+      if (!course.qrSeq) course.qrSeq = 1;
+      const now = Date.now();
+      // Keep tokens whose 30s post-rotation grace has not expired yet
+      course.qrTokens = course.qrTokens.filter(tk => tk.expiresAt > now);
+      const latest = course.qrTokens[course.qrTokens.length - 1];
+      // Active display token is valid on screen for 30s from issuedAt (unless manually rotated off)
+      if (!latest || latest.rotatedOff || (latest.issuedAt + 30000) <= now) {
+        course.qrTokens.push({ token: generateTokenString(), issuedAt: now, expiresAt: now + 60000 });
+        pinSecondsLeft = 30;
+        saveState();
+      } else {
+        pinSecondsLeft = Math.max(1, Math.ceil(((latest.issuedAt + 30000) - now) / 1000));
+      }
+      return course.qrTokens[course.qrTokens.length - 1];
+    }
+
+    function getAttendeeUrl(course) {
+      const tk = ensureActiveQrToken(course);
+      const base = (settings.hostedUrl && settings.hostedUrl.trim())
+        ? settings.hostedUrl.trim().split('?')[0]
+        : window.location.href.split('?')[0];
+      return `${base}?mode=attendee&course=${encodeURIComponent(course.code)}&token=${encodeURIComponent(tk.token)}&exp=${tk.expiresAt}`;
+    }
+
+    function renderRealQrCanvas(course) {
+      const canvas = document.getElementById('real-qr-canvas');
+      if (!canvas) return;
+      const url = getAttendeeUrl(course);
+      document.getElementById('qr-encoded-url').textContent = url;
+
+      const warn = document.getElementById('qr-file-protocol-warning');
+      if (url.startsWith('file://')) warn.classList.remove('hidden');
+      else warn.classList.add('hidden');
+
+      if (window.QRCode && typeof window.QRCode.toCanvas === 'function') {
+        window.QRCode.toCanvas(canvas, url, { width: 240, margin: 1, color: { dark: '#0f172a', light: '#ffffff' } }, (err) => {
+          if (err) console.error(err);
+        });
+      }
+    }
+
+    function openRealQrModal() {
+      const c = getActiveCourse();
+      ensureActiveQrToken(c);
+      document.getElementById('qr-modal-title').textContent = c.title;
+      document.getElementById('qr-modal-code').textContent = c.code;
+      document.getElementById('qr-modal-seq').textContent = `#${c.qrSeq || 1}`;
+
+      const pill = document.getElementById('qr-modal-gate-pill');
+      const mask = document.getElementById('qr-closed-mask');
+      if (c.checkInOpen) {
+        pill.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        pill.textContent = t('openGate');
+        mask.classList.add('hidden');
+      } else {
+        pill.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+        pill.textContent = t('closedGate');
+        mask.classList.remove('hidden');
+      }
+
+      renderRealQrCanvas(c);
+      updatePinTimerDisplay();
+      openModal('qr-modal');
+    }
+
+    function openAttendeeTab() {
+      const c = getActiveCourse();
+      const tk = ensureActiveQrToken(c);
+      const localUrl = `${window.location.href.split('?')[0]}?mode=attendee&course=${encodeURIComponent(c.code)}&token=${encodeURIComponent(tk.token)}&exp=${tk.expiresAt}`;
+      window.open(localUrl, '_blank');
+    }
+
+    function copyAttendeeUrl() {
+      const url = getAttendeeUrl(getActiveCourse());
+      navigator.clipboard?.writeText(url).catch(() => {});
+      showToast(currentLang === 'zh' ? '已複製真實學員簽到連結！' : 'Attendee URL copied!', 'info');
+    }
+
+    // =========================================================================
+    // ADMIN RENDERING
+    // =========================================================================
+    function renderAdminAll() {
+      const c = getActiveCourse();
+      const m = getMetrics(c);
+
+      // Tabs
+      document.getElementById('course-tabs').innerHTML = state.courses.map(course => {
+        const cm = getMetrics(course);
+        const active = course.id === c.id;
+        return `
+          <button onclick="selectCourse('${course.id}')" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-all duration-150 ${
+            active ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm shadow-indigo-600/20' : 'bg-white/90 text-slate-600 border-slate-200/90 hover:bg-white hover:border-slate-300 hover:text-slate-900 shadow-2xs'
+          }">
+            <span class="w-2 h-2 rounded-full ${cm.isFull ? (active ? 'bg-emerald-300 ring-2 ring-emerald-300/30' : 'bg-emerald-500') : (active ? 'bg-amber-300 ring-2 ring-amber-300/30' : 'bg-amber-500')}"></span>
+            <span>${course.title}</span>
+            <span class="font-mono text-[11px] ${active ? 'text-indigo-100' : 'opacity-75'}">(${cm.pillars}/3)</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('course-code-badge').textContent = c.code;
+      document.getElementById('course-hours-badge').textContent = `${Number(c.hours).toFixed(1)} hrs`;
+      document.getElementById('course-meta-text').textContent = `${c.date} • ${c.facilitator}`;
+      document.getElementById('course-title').textContent = c.title;
+      document.getElementById('sharepoint-path').textContent = c.sharepointPath;
+      ensureActiveQrToken(c);
+      document.getElementById('dashboard-qr-seq').textContent = `#${c.qrSeq || 1}`;
+
+      // Gate & Quiz Buttons
+      const ciBtn = document.getElementById('toggle-checkin-btn');
+      ciBtn.textContent = c.checkInOpen ? t('openGate') : t('closedGate');
+      ciBtn.className = c.checkInOpen ? 'px-2.5 py-1 rounded-lg border font-semibold bg-emerald-50 text-emerald-700 border-emerald-200' : 'px-2.5 py-1 rounded-lg border font-semibold bg-rose-50 text-rose-700 border-rose-200';
+
+      const qBtn = document.getElementById('toggle-quiz-btn');
+      qBtn.textContent = c.quizUnlocked ? t('quizOpen') : t('quizLock');
+      qBtn.className = c.quizUnlocked ? 'px-2.5 py-1 rounded-lg border font-semibold bg-emerald-50 text-emerald-700 border-emerald-200' : 'px-2.5 py-1 rounded-lg border font-semibold bg-amber-50 text-amber-800 border-amber-200';
+
+      // PDF archive bar
+      const pdfFile = `${c.code}_Training_Report.pdf`;
+      document.getElementById('pdf-archive-bar').innerHTML = c.pdfArchivedAt
+        ? `<span class="text-emerald-700">${t('pdfArchived')(pdfFile, c.pdfArchivedAt)}</span>`
+        : `<span class="text-slate-500">${t('pdfIdle')(pdfFile)}</span>`;
+
+      // Overall Banner
+      const banner = document.getElementById('overall-status-banner');
+      banner.className = m.isFull
+        ? 'shrink-0 flex items-center gap-3 px-4 py-2.5 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-900'
+        : 'shrink-0 flex items-center gap-3 px-4 py-2.5 rounded-xl border bg-amber-50 border-amber-200 text-amber-900';
+      banner.innerHTML = m.isFull
+        ? `<span class="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold">✓</span><div><div class="text-xs font-bold">${currentLang === 'zh' ? '資料夾已完成 (3/3)' : 'Folder Complete (3/3)'}</div><div class="text-[11px] opacity-80">${currentLang === 'zh' ? '可匯出正式合規報告' : 'Audit-ready for PDF report'}</div></div>`
+        : `<span class="w-7 h-7 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold text-xs">${m.pillars}/3</span><div><div class="text-xs font-bold">${currentLang === 'zh' ? '尚待完成紀錄' : 'Records Pending'}</div><div class="text-[11px] opacity-80">${currentLang === 'zh' ? `尚欠 ${3 - m.pillars} 項存證` : `${3 - m.pillars} pillar(s) remaining`}</div></div>`;
+
+      // Pillar 1
+      document.getElementById('badge-att').textContent = m.attComplete ? t('complete') : t('inProgress');
+      document.getElementById('badge-att').className = m.attComplete ? 'px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200' : 'px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+      document.getElementById('att-count-text').textContent = `${m.accounted} / ${m.total}`;
+      document.getElementById('att-bar').style.width = `${m.total ? Math.round((m.accounted / m.total) * 100) : 0}%`;
+      document.getElementById('att-helper').textContent = currentLang === 'zh' ? `已出席 ${m.presentCount} 人 • 尚餘 ${m.pendingCount} 人待處理` : `${m.presentCount} present • ${m.pendingCount} pending`;
+
+      // Pillar 2
+      document.getElementById('badge-quiz').textContent = m.quizComplete ? t('complete') : t('pending');
+      document.getElementById('badge-quiz').className = m.quizComplete ? 'px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200' : 'px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+      document.getElementById('quiz-count-text').textContent = `${m.quizCount} / ${m.presentCount}`;
+      document.getElementById('quiz-bar').style.width = `${m.presentCount ? Math.round((m.quizCount / m.presentCount) * 100) : 0}%`;
+      document.getElementById('avg-score-pill').textContent = `${currentLang === 'zh' ? '平均分' : 'Avg'}: ${m.avgScore}%`;
+      document.getElementById('avg-sat-pill').textContent = m.avgRating ? `★ ${m.avgRating} / 5` : '★ —';
+
+      // Pillar 3
+      document.getElementById('badge-photos').textContent = m.photoComplete ? `${t('complete')} (${c.photos.length})` : `${t('pending')} (0)`;
+      document.getElementById('badge-photos').className = m.photoComplete ? 'px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200' : 'px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200';
+      document.getElementById('photo-strip').innerHTML = c.photos.length > 0
+        ? `<div class="grid grid-cols-4 gap-1.5">${c.photos.slice(0, 4).map(p => `<div class="aspect-square rounded-lg overflow-hidden border border-slate-200"><img src="${p.dataUrl}" class="w-full h-full object-cover"/></div>`).join('')}</div>`
+        : `<div onclick="document.getElementById('photo-input-hidden').click()" class="rounded-lg border-2 border-dashed border-slate-300 hover:border-indigo-400 bg-slate-50 p-3 text-center text-xs text-slate-500 cursor-pointer">${currentLang === 'zh' ? '拖放課堂相片至此處，或點擊上載' : 'Drag & drop photos here, or click to upload'}</div>`;
+
+      renderRoster(c);
+    }
+
+    function renderRoster(c) {
+      const list = c.roster.filter(r => {
+        if (rosterFilter === 'present') return r.status === 'present';
+        if (rosterFilter === 'pending') return r.status === 'pending' || (r.status === 'present' && r.quizScore === null);
+        if (rosterFilter === 'retake') return r.quizScore !== null && r.quizScore < 67;
+        return true;
+      });
+      const tbody = document.getElementById('roster-tbody');
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-xs text-slate-400">${currentLang === 'zh' ? '暫無符合條件的學員紀錄' : 'No matching attendees.'}</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(r => {
+        const attBadge = r.status === 'present'
+          ? `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">${t('present')} ${r.checkInTime || ''}</span>`
+          : (r.status === 'excused'
+            ? `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">${t(r.absenceReason || 'sick')}</span>`
+            : (r.status === 'noshow'
+              ? `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700">${t('noshow')}</span>`
+              : `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">${t('pendingCheckIn')}</span>`));
+
+        const quizBadge = r.quizScore !== null
+          ? `<span class="font-mono text-xs font-bold ${r.quizScore >= 67 ? 'text-emerald-700' : 'text-rose-600'}">${r.quizScore}%</span> ${r.rating ? `<span class="text-xs text-amber-500 ml-1">${r.rating}★</span>` : ''} ${r.quizScore < 67 ? `<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] bg-rose-50 text-rose-700 border border-rose-200">${r.retakeSent ? t('retakeSent') : t('retake')}</span>` : ''}`
+          : `<span class="text-xs text-slate-400">—</span>`;
+
+        const actionHtml = r.status === 'pending'
+          ? `<select onchange="markAbsent('${r.empId}', this.value); this.value='';" class="text-[11px] bg-white border border-slate-200 rounded-lg px-2 py-1 text-slate-600">
+               <option value="">${t('markAbsent')}</option>
+               <option value="sick">${t('sick')}</option>
+               <option value="biz">${t('biz')}</option>
+               <option value="noshow">${t('noshow')}</option>
+             </select>`
+          : (r.quizScore !== null && r.quizScore < 67 && !r.retakeSent
+            ? `<button onclick="sendRetake('${r.empId}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition">${t('sendRetake')}</button>`
+            : `<button onclick="openHrModal('${r.empId}')" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition inline-flex items-center justify-center"><svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></button>`);
+
+        const initials = r.name.split(' ').map(s => s[0]).join('').slice(0, 2).toUpperCase();
+
+        return `
+          <tr class="hover:bg-indigo-50/35 transition-colors duration-150">
+            <td class="py-3.5 px-4 font-mono text-xs font-semibold text-slate-700 tabular-nums">${r.empId}</td>
+            <td class="py-3.5 px-4">
+              <button onclick="openHrModal('${r.empId}')" class="text-left group flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-full bg-gradient-to-br from-slate-100 to-slate-200 group-hover:from-indigo-100 group-hover:to-violet-100 text-slate-700 group-hover:text-indigo-700 font-bold text-[11px] flex items-center justify-center shrink-0 ring-1 ring-slate-200/80 transition">${initials}</span>
+                <span>
+                  <span class="block font-semibold text-slate-900 group-hover:text-indigo-600 text-xs sm:text-sm transition">${r.name}</span>
+                  <span class="block text-[11px] text-slate-500">${r.dept}</span>
+                </span>
+              </button>
+            </td>
+            <td class="py-3 px-4 hidden md:table-cell text-xs text-slate-500">${r.source === 'walkin' ? 'Walk-in' : 'MS Forms'}</td>
+            <td class="py-3 px-4">${attBadge}</td>
+            <td class="py-3 px-4">${quizBadge}</td>
+            <td class="py-3 px-4 hidden sm:table-cell">${r.hrSynced ? `<button onclick="openHrModal('${r.empId}')" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700">${t('hrFiled')}</button>` : `<span class="text-[11px] text-slate-400">${t('hrPending')}</span>`}</td>
+            <td class="py-3 px-4 text-right">${actionHtml}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // ADMIN ACTIONS: COURSES, CSV IMPORT, PHOTOS, EXPORTS, REPORT, PA WEBHOOK
+    // =========================================================================
+    function selectCourse(id) { state.activeCourseId = id; saveState(); renderAdminAll(); }
+    function setFilter(f) {
+      rosterFilter = f;
+      ['all', 'pending', 'present', 'retake'].forEach(k => {
+        document.getElementById(`flt-${k}`).className = k === f ? 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-xs' : 'px-2.5 py-1 rounded-md text-xs font-medium text-slate-600';
+      });
+      renderRoster(getActiveCourse());
+    }
+
+    function rotateQrToken(isAuto) {
+      const c = getActiveCourse();
+      const now = Date.now();
+      if (!Array.isArray(c.qrTokens)) c.qrTokens = [];
+      c.qrSeq = (c.qrSeq || 1) + 1;
+      // Prune expired tokens; cap rotated-off tokens to at most 30s post-rotation grace from now
+      c.qrTokens = c.qrTokens
+        .filter(tk => tk.expiresAt > now)
+        .map(tk => ({ ...tk, rotatedOff: true, expiresAt: Math.min(tk.expiresAt, now + 30000) }));
+      c.qrTokens.push({ token: generateTokenString(), issuedAt: now, expiresAt: now + 60000 });
+      pinSecondsLeft = 30;
+      saveState();
+
+      const seqDash = document.getElementById('dashboard-qr-seq');
+      if (seqDash) seqDash.textContent = `#${c.qrSeq}`;
+      const seqModal = document.getElementById('qr-modal-seq');
+      if (seqModal) seqModal.textContent = `#${c.qrSeq}`;
+
+      // Redraw real QR Code canvas with brand-new token URL!
+      if (!document.getElementById('qr-modal').classList.contains('hidden')) {
+        renderRealQrCanvas(c);
+      }
+      updatePinTimerDisplay();
+      if (!isAuto) showToast(currentLang === 'zh' ? `已切換至新動態 QR #${c.qrSeq}（舊碼仍保留 30s 填寫期）` : `Rotated to QR #${c.qrSeq} (previous QR has 30s grace)`, 'info');
+    }
+
+    function updatePinTimerDisplay() {
+      const dt = document.getElementById('dashboard-pin-timer');
+      const mt = document.getElementById('qr-modal-timer');
+      const mb = document.getElementById('qr-modal-bar');
+      if (dt) {
+        dt.textContent = `${pinSecondsLeft}s`;
+        dt.className = pinSecondsLeft <= 5
+          ? 'px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-mono text-[10px] font-bold tabular-nums'
+          : 'px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 font-mono text-[10px] font-bold tabular-nums';
+      }
+      if (mt) mt.textContent = `${pinSecondsLeft}s`;
+      if (mb) {
+        mb.style.width = `${Math.round((pinSecondsLeft / 30) * 100)}%`;
+        mb.className = pinSecondsLeft <= 5
+          ? 'h-full bg-rose-500 rounded-full transition-all duration-1000'
+          : 'h-full bg-indigo-600 rounded-full transition-all duration-1000';
+      }
+    }
+
+    function toggleCheckInOpen() {
+      const c = getActiveCourse();
+      c.checkInOpen = !c.checkInOpen;
+      saveState();
+      renderAdminAll();
+      if (!document.getElementById('qr-modal').classList.contains('hidden')) openRealQrModal();
+    }
+
+    function toggleQuizUnlocked() {
+      const c = getActiveCourse();
+      c.quizUnlocked = !c.quizUnlocked;
+      saveState();
+      renderAdminAll();
+    }
+
+    function markAbsent(empId, reason) {
+      if (!reason) return;
+      const c = getActiveCourse();
+      const wasFull = getMetrics(c).isFull;
+      const emp = c.roster.find(r => r.empId === empId);
+      if (!emp) return;
+      emp.status = reason === 'noshow' ? 'noshow' : 'excused';
+      emp.absenceReason = reason;
+      emp.hrSynced = true;
+      saveState();
+      renderAdminAll();
+      if (getMetrics(c).isFull && !wasFull && settings.paAutoTrigger) triggerPdfArchive(c, true);
+    }
+
+    function sendRetake(empId) {
+      const c = getActiveCourse();
+      const emp = c.roster.find(r => r.empId === empId);
+      if (emp) { emp.retakeSent = true; saveState(); renderAdminAll(); showToast(currentLang === 'zh' ? `已發送補考提醒給 ${emp.name}` : `Retake reminder sent to ${emp.name}`); }
+    }
+
+    // New Course Modal
+    function openNewCourseModal() {
+      document.getElementById('nc-date').value = new Date().toISOString().slice(0, 10);
+      const container = document.getElementById('nc-quiz-fields');
+      container.innerHTML = [1, 2, 3].map(i => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <input id="nc-q${i}" required value="${currentLang === 'zh' ? `課堂重點問題 ${i}` : `Course Key Question ${i}`}" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-semibold" />
+          <div class="grid grid-cols-2 gap-1.5">
+            <input id="nc-q${i}-o0" required value="A" class="px-2 py-1 rounded border border-slate-300" />
+            <input id="nc-q${i}-o1" required value="B" class="px-2 py-1 rounded border border-slate-300" />
+            <input id="nc-q${i}-o2" required value="C" class="px-2 py-1 rounded border border-slate-300" />
+            <input id="nc-q${i}-o3" required value="D" class="px-2 py-1 rounded border border-slate-300" />
+          </div>
+          <div class="flex items-center gap-2 text-[11px] text-slate-600">
+            <span>${currentLang === 'zh' ? '正確答案：' : 'Correct:'}</span>
+            <select id="nc-q${i}-ans" class="border border-slate-300 rounded px-1.5 py-0.5 bg-white">
+              <option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option>
+            </select>
+          </div>
+        </div>
+      `).join('');
+      openModal('new-course-modal');
+    }
+
+    function handleCreateCourse(e) {
+      e.preventDefault();
+      const code = document.getElementById('nc-code').value.trim().toUpperCase();
+      const quiz = [1, 2, 3].map(i => ({
+        q: document.getElementById(`nc-q${i}`).value.trim(),
+        options: [0, 1, 2, 3].map(o => document.getElementById(`nc-q${i}-o${o}`).value.trim()),
+        answer: Number(document.getElementById(`nc-q${i}-ans`).value)
+      }));
+      const newCourse = {
+        id: code,
+        code,
+        title: document.getElementById('nc-title').value.trim(),
+        date: document.getElementById('nc-date').value,
+        hours: parseFloat(document.getElementById('nc-hours').value) || 2.0,
+        facilitator: document.getElementById('nc-facilitator').value.trim(),
+        sharepointPath: document.getElementById('nc-sp').value.trim() + code,
+        qrSeq: 1,
+        qrTokens: [{ token: generateTokenString(), issuedAt: Date.now(), expiresAt: Date.now() + 60000 }],
+        checkInOpen: true,
+        quizUnlocked: true,
+        pdfArchivedAt: null,
+        photos: [],
+        quiz,
+        roster: []
+      };
+      state.courses.unshift(newCourse);
+      state.activeCourseId = newCourse.id;
+      saveState();
+      closeModal('new-course-modal');
+      renderAdminAll();
+      showToast(currentLang === 'zh' ? `已建立課程 ${code}！請匯入報名名單。` : `Created ${code}! Ready to import CSV roster.`);
+    }
+
+    // CSV Import
+    function openCsvImportModal() { document.getElementById('csv-paste-area').value = ''; openModal('csv-modal'); }
+    function handleCsvFileRead(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => { document.getElementById('csv-paste-area').value = ev.target.result; };
+      reader.readAsText(file);
+    }
+    function handleImportCsvSubmit() {
+      const raw = document.getElementById('csv-paste-area').value.trim();
+      if (!raw) return;
+      const c = getActiveCourse();
+      let added = 0;
+      raw.split(/\r?\n/).forEach(line => {
+        const cols = line.split(/[,\t]/).map(s => s.trim().replace(/^"|"$/g, ''));
+        if (cols.length < 2) return;
+        const empId = cols[0].toUpperCase();
+        if (!empId || empId === 'EMP_ID' || empId === 'EMPLOYEE ID' || empId === '員工編號') return;
+        if (c.roster.some(r => r.empId.toUpperCase() === empId)) return;
+        c.roster.push({
+          empId, name: cols[1], dept: cols[2] || 'General', source: 'msforms',
+          status: 'pending', absenceReason: null, checkInTime: null,
+          quizScore: null, quizTime: null, rating: null, comment: '', retakeSent: false, hrSynced: false
+        });
+        added++;
+      });
+      saveState();
+      closeModal('csv-modal');
+      renderAdminAll();
+      showToast(currentLang === 'zh' ? `成功匯入 ${added} 位學員名單！` : `Imported ${added} attendees!`);
+    }
+
+    // Walk-in
+    function openWalkInModal() { openModal('walkin-modal'); }
+    function handleAddWalkIn(e) {
+      e.preventDefault();
+      const c = getActiveCourse();
+      const empId = document.getElementById('wi-id').value.trim().toUpperCase();
+      if (c.roster.some(r => r.empId === empId)) return showToast('Duplicate ID', 'info');
+      c.roster.push({
+        empId, name: document.getElementById('wi-name').value.trim(), dept: document.getElementById('wi-dept').value.trim(),
+        source: 'walkin', status: 'present', absenceReason: null, checkInTime: nowTimeStr(),
+        quizScore: null, quizTime: null, rating: null, comment: '', retakeSent: false, hrSynced: false
+      });
+      saveState();
+      closeModal('walkin-modal');
+      renderAdminAll();
+      showToast(currentLang === 'zh' ? `已補錄 Walk-in：${empId}` : `Added Walk-in: ${empId}`);
+    }
+
+    // Photo Evidence (Resized for localStorage persistence)
+    function handlePhotoDrop(e) {
+      e.preventDefault();
+      document.getElementById('card-photos').classList.remove('ring-2', 'ring-indigo-400');
+      if (e.dataTransfer?.files?.length) processPhotos(e.dataTransfer.files);
+    }
+    function handlePhotoInputChange(e) {
+      if (e.target.files?.length) { processPhotos(e.target.files); e.target.value = ''; }
+    }
+    function processPhotos(fileList) {
+      const files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+      if (!files.length) return;
+      const c = getActiveCourse();
+      const wasFull = getMetrics(c).isFull;
+      let loaded = 0;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const scale = Math.min(1, 480 / Math.max(img.width, img.height));
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            c.photos.unshift({ name: file.name, dataUrl: canvas.toDataURL('image/jpeg', 0.72) });
+            loaded++;
+            if (loaded === files.length) {
+              saveState();
+              renderAdminAll();
+              showToast(currentLang === 'zh' ? `已歸檔 ${files.length} 張存證相片！` : `Archived ${files.length} photo(s)!`);
+              if (getMetrics(c).isFull && !wasFull && settings.paAutoTrigger) triggerPdfArchive(c, true);
+            }
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    function clearCoursePhotos() {
+      const c = getActiveCourse();
+      c.photos = [];
+      saveState();
+      renderAdminAll();
+    }
+
+    // Real CSV & JSON Exports (UTF-8 BOM for Excel CJK compatibility)
+    function triggerDownload(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+    function downloadAttendanceCsv() {
+      const c = getActiveCourse();
+      const rows = [['Emp_ID', 'Full_Name', 'Department', 'Source', 'Status', 'CheckIn_Time']];
+      c.roster.forEach(r => rows.push([r.empId, r.name, r.dept, r.source, r.status, r.checkInTime || '']));
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      triggerDownload(`${c.code}_Attendance_Log.csv`, csv, 'text/csv;charset=utf-8;');
+    }
+    function downloadQuizCsv() {
+      const c = getActiveCourse();
+      const rows = [['Emp_ID', 'Full_Name', 'Score', 'Result', 'Satisfaction_Rating', 'Comment', 'Submitted_At']];
+      c.roster.forEach(r => rows.push([r.empId, r.name, r.quizScore ?? '', r.quizScore === null ? 'PENDING' : (r.quizScore >= 67 ? 'PASS' : 'RETAKE'), r.rating ?? '', r.comment || '', r.quizTime || '']));
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      triggerDownload(`${c.code}_Quiz_Results.csv`, csv, 'text/csv;charset=utf-8;');
+    }
+    function exportBackupJson() {
+      triggerDownload(`CourseFlow_LD_Backup_${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(state, null, 2), 'application/json');
+    }
+
+    // Settings
+    function openSettingsModal() {
+      document.getElementById('set-hosted-url').value = settings.hostedUrl || '';
+      document.getElementById('set-pa-url').value = settings.paWebhookUrl || '';
+      document.getElementById('set-pa-auto').checked = settings.paAutoTrigger !== false;
+      openModal('settings-modal');
+    }
+    function saveSettings(e) {
+      e.preventDefault();
+      settings.hostedUrl = document.getElementById('set-hosted-url').value.trim();
+      settings.paWebhookUrl = document.getElementById('set-pa-url').value.trim();
+      settings.paAutoTrigger = document.getElementById('set-pa-auto').checked;
+      persistSettings();
+      closeModal('settings-modal');
+      showToast(currentLang === 'zh' ? '已儲存系統設定！' : 'Settings saved!');
+    }
+
+    // HR Personnel File
+    function openHrModal(empId) {
+      const recs = [];
+      let info = null;
+      state.courses.forEach(c => {
+        const f = c.roster.find(r => r.empId === empId);
+        if (f) { if (!info) info = f; recs.push({ c, f }); }
+      });
+      if (!info) return;
+      document.getElementById('hr-title').textContent = `${info.name} (${info.empId})`;
+      document.getElementById('hr-sub').textContent = `SharePoint > HR Personnel Files > ${info.empId}_${info.name.replace(/\s+/g, '_')} > Training_Records`;
+      const hrs = recs.filter(x => x.f.status === 'present').reduce((s, x) => s + Number(x.c.hours), 0);
+      document.getElementById('hr-body').innerHTML = `
+        <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900">
+          <strong>PDPO ${currentLang === 'zh' ? '分權私隱保護' : 'Privacy Isolation'}:</strong> ${currentLang === 'zh' ? '僅同步本人培訓紀錄，不含其他同事名單或課堂相片。' : 'Only personal structured records synced—no peer rosters or photos.'}
+        </div>
+        <div class="font-bold text-slate-800">${currentLang === 'zh' ? '累積培訓時數' : 'Total Training Hours'}: <span class="font-mono text-indigo-700">${hrs.toFixed(1)} hrs</span></div>
+        <table class="w-full text-left border-collapse border border-slate-200">
+          <thead><tr class="bg-slate-100"><th class="p-2">${currentLang === 'zh' ? '課程' : 'Course'}</th><th class="p-2">${currentLang === 'zh' ? '日期' : 'Date'}</th><th class="p-2">${currentLang === 'zh' ? '時數' : 'Hours'}</th><th class="p-2">${currentLang === 'zh' ? '狀態 / 分數' : 'Status / Score'}</th></tr></thead>
+          <tbody class="divide-y divide-slate-100">${recs.map(({ c, f }) => `<tr><td class="p-2 font-medium">${c.title}</td><td class="p-2">${c.date}</td><td class="p-2 font-mono">${f.status === 'present' ? Number(c.hours).toFixed(1) + 'h' : '0h'}</td><td class="p-2">${f.status} ${f.quizScore !== null ? '• ' + f.quizScore + '%' : ''}</td></tr>`).join('')}</tbody>
+        </table>
+      `;
+      openModal('hr-modal');
+    }
+
+    // Standalone Course Report + Charts + Power Automate PDF Archive
+    function openCourseReportModal() { renderCourseReport(); openModal('report-modal'); }
+    function renderCourseReport() {
+      const c = getActiveCourse();
+      const m = getMetrics(c);
+      const radius = 40, circ = 2 * Math.PI * radius, total = Math.max(m.total, 1);
+      const segs = [
+        { count: m.presentCount - m.walkInCount, color: '#10b981', label: currentLang === 'zh' ? '已出席' : 'Present' },
+        { count: m.walkInCount, color: '#8b5cf6', label: 'Walk-in' },
+        { count: m.excusedCount, color: '#94a3b8', label: currentLang === 'zh' ? '請假' : 'Excused' },
+        { count: m.noShowCount + m.pendingCount, color: '#f59e0b', label: currentLang === 'zh' ? '缺席/待簽' : 'Missing' }
+      ];
+      let off = 0;
+      const circles = segs.map(s => {
+        const len = (s.count / total) * circ;
+        const el = len > 0 ? `<circle cx="55" cy="55" r="${radius}" fill="transparent" stroke="${s.color}" stroke-width="13" stroke-dasharray="${len} ${circ - len}" stroke-dashoffset="${-off}" transform="rotate(-90 55 55)"/>` : '';
+        off += len;
+        return el;
+      }).join('');
+
+      const summary = currentLang === 'zh'
+        ? `本次「${c.title}」（${c.code}，${Number(c.hours).toFixed(1)} 小時）共有 ${m.total} 位名單學員，實際出席 ${m.presentCount} 人（出席率 ${m.attRate}%）。測驗平均分 ${m.avgScore}%，及格率 ${m.passRate}%${m.retakeCount ? `（${m.retakeCount} 人需補考）` : ''}，課堂滿意度平均 ${m.avgRating || '—'} / 5.0 ★。已自動歸入 ${m.hrSyncedCount}/${m.total} 位員工個人人事檔案，並存證 ${c.photos.length} 張課堂相片。`
+        : `"${c.title}" (${c.code}, ${Number(c.hours).toFixed(1)} hrs) recorded ${m.presentCount}/${m.total} present (${m.attRate}%). Avg quiz score: ${m.avgScore}% (${m.passRate}% pass rate), L1 satisfaction: ${m.avgRating || 'N/A'} / 5.0 ★. ${m.hrSyncedCount}/${m.total} records synced to HR Personnel Files with ${c.photos.length} photo evidence file(s).`;
+
+      document.getElementById('report-printable-area').innerHTML = `
+        <div class="border-b-2 border-slate-900 pb-4 flex justify-between items-end">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-widest text-indigo-600">HR L&D TRAINING COMPLIANCE REPORT</div>
+            <h2 class="text-xl font-bold text-slate-900 mt-1">${c.title}</h2>
+            <p class="text-xs text-slate-600">${c.code} • ${Number(c.hours).toFixed(1)} hrs • ${c.date} • ${c.facilitator}</p>
+          </div>
+          <div class="text-right text-[11px] font-mono text-slate-500">${c.sharepointPath}</div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-[11px] text-emerald-800">${currentLang === 'zh' ? '出席率' : 'Attendance'}</div><div class="text-2xl font-bold font-mono text-emerald-900">${m.attRate}%</div></div>
+          <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200"><div class="text-[11px] text-indigo-800">${currentLang === 'zh' ? '及格率' : 'Pass Rate'}</div><div class="text-2xl font-bold font-mono text-indigo-900">${m.passRate}%</div></div>
+          <div class="p-3 rounded-xl bg-sky-50 border border-sky-200"><div class="text-[11px] text-sky-800">${currentLang === 'zh' ? '平均分' : 'Avg Score'}</div><div class="text-2xl font-bold font-mono text-sky-900">${m.avgScore}%</div></div>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><div class="text-[11px] text-amber-800">${currentLang === 'zh' ? '滿意度' : 'Satisfaction'}</div><div class="text-2xl font-bold font-mono text-amber-900">${m.avgRating || '—'} ★</div></div>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs sm:text-sm text-slate-700 leading-relaxed"><strong class="text-indigo-700 block mb-1">${currentLang === 'zh' ? 'L&D 自動分析總結' : 'Executive Summary'}</strong>${summary}</div>
+        <div class="border border-slate-200 rounded-xl p-4 flex items-center gap-6">
+          <svg viewBox="0 0 110 110" class="w-24 h-24 shrink-0"><circle cx="55" cy="55" r="${radius}" fill="transparent" stroke="#e2e8f0" stroke-width="13"/>${circles}<text x="55" y="59" text-anchor="middle" font-size="15" font-weight="bold" font-family="JetBrains Mono">${m.attRate}%</text></svg>
+          <div class="grid grid-cols-2 gap-x-6 gap-y-1.5 text-xs flex-1">${segs.map(s => `<div class="flex justify-between"><span><span class="inline-block w-2.5 h-2.5 rounded-full mr-1.5" style="background:${s.color}"></span>${s.label}</span><strong class="font-mono">${s.count}</strong></div>`).join('')}</div>
+        </div>
+        <table class="w-full text-left border-collapse text-xs border border-slate-200">
+          <thead><tr class="bg-slate-100"><th class="p-2">ID</th><th class="p-2">${t('nameLabel')}</th><th class="p-2">${t('deptLabel')}</th><th class="p-2">${t('thAttendance')}</th><th class="p-2">${t('thQuiz')}</th></tr></thead>
+          <tbody class="divide-y divide-slate-100">${c.roster.map(r => `<tr><td class="p-2 font-mono">${r.empId}</td><td class="p-2 font-medium">${r.name}</td><td class="p-2">${r.dept}</td><td class="p-2">${r.status} ${r.checkInTime || ''}</td><td class="p-2 font-mono">${r.quizScore !== null ? r.quizScore + '%' : '—'} ${r.rating ? '(' + r.rating + '★)' : ''}</td></tr>`).join('')}</tbody>
+        </table>
+        ${c.photos.length ? `<div><h4 class="text-xs font-bold text-slate-800 mb-2">${currentLang === 'zh' ? '課堂現場存證相片' : 'Photo Evidence'} (${c.photos.length})</h4><div class="grid grid-cols-4 gap-2">${c.photos.slice(0, 8).map(p => `<img src="${p.dataUrl}" class="aspect-video w-full object-cover rounded-lg border border-slate-200"/>`).join('')}</div></div>` : ''}
+      `;
+    }
+
+    async function triggerPdfArchive(course, isAuto) {
+      renderCourseReport();
+      const fileName = `${course.code}_Training_Report.pdf`;
+      const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><script src="https://cdn.tailwindcss.com"><\/script></head><body class="p-8 bg-white">${document.getElementById('report-printable-area').innerHTML}</body></html>`;
+      if (settings.paWebhookUrl) {
+        try {
+          const res = await fetch(settings.paWebhookUrl, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ courseCode: course.code, fileName, sharepointPath: course.sharepointPath, autoTriggered: isAuto, reportHtml: html })
+          });
+          if (!res.ok) throw new Error(res.status);
+          course.pdfArchivedAt = nowTimeStr();
+          saveState(); renderAdminAll();
+          showToast(`⚡ ${fileName} -> SharePoint OK!`);
+        } catch (e) {
+          showToast(currentLang === 'zh' ? 'Power Automate Webhook 連線失敗，請檢查 URL' : 'Webhook failed. Check URL.', 'info');
+        }
+      } else {
+        course.pdfArchivedAt = nowTimeStr();
+        saveState(); renderAdminAll();
+        showToast(currentLang === 'zh' ? `⚡ 已記錄歸檔（請在「系統設定」填入公司 Power Automate URL 以寫入真實 SharePoint）` : `⚡ Archived in Demo mode (add Power Automate URL in Settings for live SharePoint)`, 'info');
+      }
+    }
+
+    // =========================================================================
+    // REAL STANDALONE ATTENDEE PORTAL LOGIC (?mode=attendee&course=...)
+    // =========================================================================
+    function isAttendeeMode() {
+      return new URLSearchParams(window.location.search).get('mode') === 'attendee';
+    }
+
+    function getAttendeeCourse() {
+      const code = new URLSearchParams(window.location.search).get('course');
+      return state.courses.find(c => c.code === code) || state.courses[0];
+    }
+
+    let attTokenInterval = null;
+    let attTokenExpired = false;
+
+    function getAttendeeUrlTokenInfo() {
+      const params = new URLSearchParams(window.location.search);
+      const token = params.get('token') || '';
+      const exp = parseInt(params.get('exp') || '0', 10);
+      return { token, exp };
+    }
+
+    function validateAttendeeToken(course) {
+      const { token, exp } = getAttendeeUrlTokenInfo();
+      const now = Date.now();
+      // If opened with an exp timestamp, enforce 60s expiry
+      if (exp > 0) {
+        if (now > exp) return false;
+        // Also check against stored tokens if same-browser localStorage has them
+        if (Array.isArray(course.qrTokens) && course.qrTokens.length > 0 && token) {
+          const match = course.qrTokens.find(tk => tk.token === token);
+          if (match) return match.expiresAt > now;
+        }
+        return true;
+      }
+      return true;
+    }
+
+    function startAttendeeTokenCountdown() {
+      if (attTokenInterval) clearInterval(attTokenInterval);
+      const { token, exp } = getAttendeeUrlTokenInfo();
+      const box = document.getElementById('att-token-timer-box');
+      const countEl = document.getElementById('att-token-countdown');
+      const barEl = document.getElementById('att-token-bar');
+      const err = document.getElementById('att-error-box');
+
+      if (!exp) {
+        box.classList.add('hidden');
+        attTokenExpired = false;
+        return;
+      }
+
+      const tick = () => {
+        let effectiveExp = exp;
+        const c = getAttendeeCourse();
+        if (c && Array.isArray(c.qrTokens) && token) {
+          const match = c.qrTokens.find(tk => tk.token === token);
+          if (match) effectiveExp = Math.min(effectiveExp, match.expiresAt);
+        }
+        const leftSec = Math.max(0, Math.ceil((effectiveExp - Date.now()) / 1000));
+        countEl.textContent = `${leftSec}s`;
+        const pct = Math.min(100, Math.round((leftSec / 60) * 100));
+        barEl.style.width = `${pct}%`;
+
+        if (leftSec <= 0) {
+          attTokenExpired = true;
+          box.className = 'bg-rose-50 border border-rose-200 rounded-xl p-3 space-y-1.5';
+          countEl.className = 'font-mono font-bold text-rose-700 tabular-nums';
+          barEl.className = 'h-full bg-rose-500 rounded-full';
+          err.textContent = t('errQrExpired');
+          err.classList.remove('hidden');
+          document.getElementById('att-checkin-submit-btn').disabled = true;
+          document.getElementById('att-checkin-submit-btn').classList.add('opacity-50', 'cursor-not-allowed');
+          clearInterval(attTokenInterval);
+        } else if (leftSec <= 15) {
+          box.className = 'bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-1.5';
+          countEl.className = 'font-mono font-bold text-amber-700 tabular-nums';
+          barEl.className = 'h-full bg-amber-500 rounded-full transition-all duration-1000';
+        }
+      };
+      tick();
+      attTokenInterval = setInterval(tick, 1000);
+    }
+
+    function renderAttendeePortal() {
+      state = loadState();
+      const c = getAttendeeCourse();
+      document.getElementById('att-course-code').textContent = c.code;
+      document.getElementById('att-course-title').textContent = c.title;
+      document.getElementById('att-checkin-btn-label').textContent = c.quizUnlocked ? t('attConfirmBtn') : t('attConfirmOnlyBtn');
+      startAttendeeTokenCountdown();
+      if (attSession && !document.getElementById('att-quiz-view').classList.contains('hidden')) renderAttQuizQuestions();
+    }
+
+    function proceedAttendeeAfterCheckIn(c, emp) {
+      if (attTokenInterval) clearInterval(attTokenInterval);
+      if (emp.status !== 'present') {
+        emp.status = 'present';
+        emp.checkInTime = nowTimeStr();
+        saveState();
+      }
+      attSession = { empId: emp.empId, name: emp.name, answers: [null, null, null], rating: null };
+      document.getElementById('att-checkin-view').classList.add('hidden');
+
+      if (!c.quizUnlocked) {
+        document.getElementById('att-locked-title').textContent = currentLang === 'zh' ? `${emp.name}，已成功開堂簽到！` : `Checked in, ${emp.name}!`;
+        document.getElementById('att-locked-view').classList.remove('hidden');
+      } else {
+        showAttQuizStep();
+      }
+    }
+
+    function handleRealAttendeeCheckIn(e) {
+      e.preventDefault();
+      state = loadState();
+      const c = getAttendeeCourse();
+      const empId = document.getElementById('att-emp-input').value.trim().toUpperCase();
+      const err = document.getElementById('att-error-box');
+      const wiBox = document.getElementById('att-walkin-shortcut');
+
+      if (attTokenExpired || !validateAttendeeToken(c)) {
+        err.textContent = t('errQrExpired');
+        err.classList.remove('hidden');
+        wiBox.classList.add('hidden');
+        return;
+      }
+
+      if (!c.checkInOpen) {
+        const existing = c.roster.find(r => r.empId.toUpperCase() === empId);
+        if (!existing || existing.status === 'pending') {
+          err.textContent = t('errClosed');
+          err.classList.remove('hidden');
+          wiBox.classList.add('hidden');
+          return;
+        }
+      }
+
+      const emp = c.roster.find(r => r.empId.toUpperCase() === empId);
+      if (!emp) {
+        // Show inline Walk-in shortcut right inside the phone!
+        err.classList.add('hidden');
+        document.getElementById('att-walkin-msg').textContent = t('walkInShortcutMsg')(empId);
+        wiBox.classList.remove('hidden');
+        document.getElementById('att-wi-name').focus();
+        return;
+      }
+
+      wiBox.classList.add('hidden');
+      if (emp.status === 'present' && emp.quizScore !== null) {
+        err.textContent = t('errDone')(emp.name, emp.quizScore);
+        err.classList.remove('hidden');
+        return;
+      }
+
+      err.classList.add('hidden');
+      proceedAttendeeAfterCheckIn(c, emp);
+    }
+
+    function handleInlineWalkInSubmit() {
+      state = loadState();
+      const c = getAttendeeCourse();
+      const empId = document.getElementById('att-emp-input').value.trim().toUpperCase();
+      const name = document.getElementById('att-wi-name').value.trim();
+      const dept = document.getElementById('att-wi-dept').value.trim();
+      const err = document.getElementById('att-error-box');
+
+      if (attTokenExpired || !validateAttendeeToken(c)) {
+        err.textContent = t('errQrExpired');
+        err.classList.remove('hidden');
+        return;
+      }
+      if (!c.checkInOpen) {
+        err.textContent = t('errClosed');
+        err.classList.remove('hidden');
+        return;
+      }
+      if (!name || !dept) {
+        err.textContent = t('errWalkInFields');
+        err.classList.remove('hidden');
+        return;
+      }
+
+      err.classList.add('hidden');
+      const newEmp = {
+        empId,
+        name,
+        dept,
+        source: 'walkin',
+        status: 'present',
+        absenceReason: null,
+        checkInTime: nowTimeStr(),
+        quizScore: null,
+        quizTime: null,
+        rating: null,
+        comment: '',
+        retakeSent: false,
+        hrSynced: false
+      };
+      c.roster.push(newEmp);
+      saveState();
+      document.getElementById('att-walkin-shortcut').classList.add('hidden');
+      proceedAttendeeAfterCheckIn(c, newEmp);
+    }
+
+    function checkAttQuizUnlocked() {
+      state = loadState();
+      if (getAttendeeCourse().quizUnlocked) showAttQuizStep();
+      else showToast(t('quizLock'), 'info');
+    }
+
+    function showAttQuizStep() {
+      document.getElementById('att-locked-view').classList.add('hidden');
+      document.getElementById('att-quiz-view').classList.remove('hidden');
+      document.getElementById('att-step-1').className = 'px-2 py-0.5 rounded-full bg-emerald-400/30 text-white';
+      document.getElementById('att-step-2').className = 'px-2 py-0.5 rounded-full bg-white text-indigo-700';
+      renderAttQuizQuestions();
+    }
+
+    function renderAttQuizQuestions() {
+      const c = getAttendeeCourse();
+      document.getElementById('att-quiz-welcome').textContent = `${attSession.name} ✓`;
+      document.getElementById('att-quiz-progress').textContent = `${attSession.answers.filter(a => a !== null).length} / ${c.quiz.length}`;
+      const letters = ['A', 'B', 'C', 'D'];
+      document.getElementById('att-quiz-questions').innerHTML = c.quiz.map((item, qi) => `
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+          <p class="text-xs font-bold text-slate-800"><span class="text-indigo-600 font-mono mr-1">Q${qi + 1}.</span>${item.q}</p>
+          <div class="space-y-1.5">
+            ${item.options.map((opt, oi) => `
+              <label onclick="attSession.answers[${qi}]=${oi}; renderAttQuizQuestions();" class="flex items-start gap-2 p-2 rounded-lg border cursor-pointer text-xs ${attSession.answers[qi] === oi ? 'bg-indigo-50 border-indigo-400 font-semibold text-indigo-950' : 'bg-white border-slate-200 text-slate-700'}">
+                <span class="w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-mono font-bold shrink-0 ${attSession.answers[qi] === oi ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500'}">${letters[oi]}</span>
+                <span>${opt}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('att-star-val').textContent = attSession.rating ? `${attSession.rating} / 5` : '— / 5';
+      document.getElementById('att-star-btns').innerHTML = [1, 2, 3, 4, 5].map(n => `
+        <button type="button" onclick="attSession.rating=${n}; renderAttQuizQuestions();" class="w-8 h-8 rounded-lg text-base border ${attSession.rating && n <= attSession.rating ? 'bg-amber-400 text-white border-amber-500' : 'bg-white text-slate-300 border-amber-200'}">★</button>
+      `).join('');
+    }
+
+    function handleRealAttendeeQuizSubmit(e) {
+      e.preventDefault();
+      state = loadState();
+      const c = getAttendeeCourse();
+      const err = document.getElementById('att-quiz-err');
+      if (attSession.answers.some(a => a === null) || !attSession.rating) {
+        err.textContent = t('errQuizIncomplete'); err.classList.remove('hidden'); return;
+      }
+      err.classList.add('hidden');
+      const res = c.quiz.map((q, i) => attSession.answers[i] === q.answer);
+      const correct = res.filter(Boolean).length;
+      const pct = Math.round((correct / c.quiz.length) * 100);
+      const emp = c.roster.find(r => r.empId === attSession.empId);
+      if (emp) {
+        emp.quizScore = pct;
+        emp.quizTime = nowTimeStr();
+        emp.rating = attSession.rating;
+        emp.comment = document.getElementById('att-comment-input').value.trim();
+        emp.hrSynced = true;
+        saveState();
+      }
+      document.getElementById('att-quiz-view').classList.add('hidden');
+      document.getElementById('att-done-view').classList.remove('hidden');
+      document.getElementById('att-step-2').className = 'px-2 py-0.5 rounded-full bg-emerald-400/30 text-white';
+      document.getElementById('att-step-3').className = 'px-2 py-0.5 rounded-full bg-white text-indigo-700';
+
+      const passed = pct >= 67;
+      document.getElementById('att-score-circle').className = `w-20 h-20 rounded-full mx-auto flex flex-col items-center justify-center border-4 ${passed ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-rose-100 text-rose-700 border-rose-200'}`;
+      document.getElementById('att-score-pct').textContent = `${pct}%`;
+      document.getElementById('att-score-frac').textContent = `${correct} / ${c.quiz.length}`;
+      document.getElementById('att-result-pill').className = `inline-block px-3 py-0.5 rounded-full text-xs font-semibold ${passed ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}`;
+      document.getElementById('att-result-pill').textContent = passed ? t('pass') : t('retake');
+      document.getElementById('att-done-title').textContent = currentLang === 'zh' ? `感謝參與，${attSession.name}！` : `Thank you, ${attSession.name}!`;
+      document.getElementById('att-done-meta').textContent = `${attSession.empId} • ${nowTimeStr()} • ${attSession.rating}★`;
+      document.getElementById('att-review-grid').innerHTML = res.map((ok, i) => `<div class="py-1.5 rounded-lg text-xs font-semibold border ${ok ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'}">Q${i + 1} ${ok ? '✓' : '✗'}</div>`).join('');
+    }
+
+    function openModal(id) { const m = document.getElementById(id); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeModal(id) { const m = document.getElementById(id); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+    // Cross-tab live sync (Attendee tab -> Admin tab!)
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY) {
+        state = loadState();
+        if (!isAttendeeMode()) renderAdminAll();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTranslations();
+      if (isAttendeeMode()) {
+        document.getElementById('admin-production-app').classList.add('hidden');
+        document.getElementById('attendee-standalone-app').classList.remove('hidden');
+        renderAttendeePortal();
+      } else {
+        renderAdminAll();
+        setInterval(() => {
+          pinSecondsLeft--;
+          if (pinSecondsLeft <= 0) rotateQrToken(true);
+          else updatePinTimerDisplay();
+        }, 1000);
+      }
+    });
+  </script>
+</body>
+</html>
