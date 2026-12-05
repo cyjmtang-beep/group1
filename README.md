@@ -2,12 +2,18 @@
 
 專為 HR 及 L&D 團隊設計的無紙化課後行政與審計合規平台，支援 **繁體中文 / English** 雙語即時切換。
 
+## 即時試玩（Share link）
+- Demo（無需下載）：https://kimho1216.github.io/courseflow-ld-demo/
+- 本機雙擊：`CourseFlow_LD_Demo_Offline.html`（單檔、可離線）
+
 ## 檔案一覽
-- **`index.html`**：專案總覽首頁（內嵌 1080p 廣東話介紹短片播放器及兩個版本快速入口，可直接啟用 GitHub Pages 分享）
-- **`courseflow_l_d_demo_pro.html`**：**互動示範版（Demo Pro）** — 同屏展示 L&D 管理控制台與 iPhone 學員手機模擬器，預載完整示範課程數據
-- **`courseflow_l_d_production_pro.html`**：**現實使用版（Production Pro）** — 支援真實手機鏡頭掃描 30 秒動態防代簽 QR Code、匯入 MS Forms CSV 名單、建立自訂課程及匯出報告
+- **`index.html`**：專案總覽首頁（內嵌 1080p 廣東話介紹短片播放器及兩個版本快速入口）
+- **`courseflow_l_d_demo_pro.html`**：**互動示範版（Demo Pro）** — 左邊 L&D 控制台、右邊 iPhone 學員模擬器（已修 QR／簽到／測驗／XSS／列印等 bug）
+- **`CourseFlow_LD_Demo_Offline.html`**：Demo Pro 離線單檔，可電郵／AirDrop 分享
+- **`courseflow_l_d_production_pro.html`**：**現實使用版（Production Pro）** — 真實手機掃 30 秒動態 QR、匯入 MS Forms CSV、自訂課程及匯出報告
 - **`CourseFlow_LD_Intro.mp4`**：Full HD `1920×1080` 廣東話產品介紹短片
-- **`demo_photos/`**：4 張課堂實況示範相片（可用於測試系統「課堂相片存證」拖放上載功能）
+- **`CourseFlow_LD_Overview.pptx`** / **`CourseFlow_LD_Demo_Pro.pptx`** / **`CourseFlow_LD_Demo_Pro.pdf`**：簡報與 Demo walkthrough
+- **`demo_photos/`**：4 張課堂實況示範相片（可用於測試「課堂相片存證」拖放上載）
 
 ## 核心功能亮點
 1. **30 秒動態防代簽 QR Code**：每 30 秒自動換碼（換碼後舊碼保留 30 秒填寫緩衝），學員免登入輸入員工編號即可簽到，亦支援現場 **Walk-in** 即時補錄。
